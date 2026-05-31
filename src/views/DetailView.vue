@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { finnBil, fjernBil } from '../stores/biler'
+import { finnBil, fjernBil, settRating, snittRating, ratingFor } from '../stores/biler'
 import { vektetScore } from '../stores/vekting'
+import { auth } from '../stores/auth'
 import StarRating from '../components/StarRating.vue'
 
 const props = defineProps<{ id: string }>()
@@ -11,12 +12,48 @@ const car = computed(() => finnBil(props.id))
 
 const kr = (n: number) => n.toLocaleString('no-NO') + ' kr'
 
-function fjern() {
-  fjernBil(props.id)
-  router.push({ name: 'list' })
+// Innlogget brukers egen vurdering (redigerbar)
+const minVerdi = ref(7)
+const minNotat = ref('')
+const lagrer = ref(false)
+const ratingFeil = ref('')
+
+const minRating = computed(() => (car.value && auth.epost ? ratingFor(car.value, auth.epost) : undefined))
+
+watch(
+  minRating,
+  (r) => {
+    if (r) {
+      minVerdi.value = r.verdi
+      minNotat.value = r.notat
+    }
+  },
+  { immediate: true }
+)
+
+async function lagreRating() {
+  if (!car.value) return
+  ratingFeil.value = ''
+  lagrer.value = true
+  try {
+    await settRating(car.value.id, minVerdi.value, minNotat.value)
+  } catch (e) {
+    ratingFeil.value = (e as Error).message
+  } finally {
+    lagrer.value = false
+  }
 }
 
-function garantiTekst(mnd: number | null, kmGr: number | null): string {
+async function fjern() {
+  try {
+    await fjernBil(props.id)
+    router.push({ name: 'list' })
+  } catch (e) {
+    ratingFeil.value = (e as Error).message
+  }
+}
+
+function garantiTekst(mnd: number, kmGr: number): string {
   if (!mnd) return 'Se annonse'
   const aar = Math.floor(mnd / 12)
   const restMnd = mnd % 12
@@ -41,14 +78,43 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
       <div class="rating">
         <span class="score-pill">{{ vektetScore(car).toFixed(1) }}<span class="score-pill-max">/10</span></span>
         <span class="score-label">din vekting</span>
-        <strong style="margin-left: 8px">Redaksjonell vurdering:</strong>
-        <StarRating :value="car.vurdering" />
+        <template v-if="snittRating(car) !== null">
+          <span class="score-label" style="margin-left: 8px">·</span>
+          <strong>Snitt {{ snittRating(car)!.toFixed(1) }}/10</strong>
+          <span class="score-label">({{ car.ratings.length }} vurdering{{ car.ratings.length === 1 ? '' : 'er' }})</span>
+        </template>
       </div>
-      <p style="margin-top: 10px">{{ car.vurderingBegrunnelse }}</p>
       <p style="margin-top: 6px; font-size: 13px; color: var(--muted)">
-        Totalscoren over er basert paa
+        Lagt til av {{ car.addedByName || 'ukjent' }}. Den vektede scoren er basert paa
         <RouterLink :to="{ name: 'settings' }">vektingen din</RouterLink>.
       </p>
+
+      <div class="vurderinger">
+        <div v-for="r in car.ratings" :key="r.epost" class="vurdering-rad">
+          <span class="vurderer">{{ r.navn }}</span>
+          <StarRating :value="r.verdi" />
+          <span v-if="r.notat" class="vurdering-notat">«{{ r.notat }}»</span>
+        </div>
+        <p v-if="car.ratings.length === 0" class="score-label">Ingen har vurdert denne enda.</p>
+      </div>
+
+      <div class="min-vurdering">
+        <h3>Din vurdering</h3>
+        <div class="min-vurdering-rad">
+          <label class="form-field" style="max-width: 120px">
+            Stjerner (1–10)
+            <input v-model.number="minVerdi" type="number" min="1" max="10" />
+          </label>
+          <label class="form-field" style="flex: 1">
+            Begrunnelse
+            <input v-model="minNotat" type="text" placeholder="Kort begrunnelse (valgfritt)" />
+          </label>
+          <button class="btn" style="max-width: 140px" :disabled="lagrer" @click="lagreRating">
+            {{ lagrer ? 'Lagrer…' : 'Lagre vurdering' }}
+          </button>
+        </div>
+        <p v-if="ratingFeil" class="form-error">{{ ratingFeil }}</p>
+      </div>
     </div>
 
     <div class="detail-grid">

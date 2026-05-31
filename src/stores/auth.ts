@@ -6,6 +6,7 @@ export interface Bruker {
   lastet: boolean
   innlogget: boolean
   navn: string
+  epost: string
   identitetsleverandor: string
 }
 
@@ -13,6 +14,7 @@ export const auth = reactive<Bruker>({
   lastet: false,
   innlogget: false,
   navn: '',
+  epost: '',
   identitetsleverandor: ''
 })
 
@@ -22,12 +24,17 @@ export async function lastBruker(): Promise<void> {
     const data = await res.json()
     const p = data?.clientPrincipal
     if (p) {
+      const navnClaim = (p.claims || []).find((c: { typ?: string; val?: string }) =>
+        /^name$/i.test(c.typ || '')
+      )?.val
       auth.innlogget = true
-      auth.navn = p.userDetails || 'Innlogget'
+      auth.epost = (p.userDetails || '').toLowerCase()
+      auth.navn = navnClaim || p.userDetails || 'Innlogget'
       auth.identitetsleverandor = p.identityProvider || ''
     } else {
       auth.innlogget = false
       auth.navn = ''
+      auth.epost = ''
     }
   } catch {
     // Lokalt uten SWA-emulator finnes ikke /.auth/me - behandle som utlogget.

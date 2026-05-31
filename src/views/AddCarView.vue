@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import type { Car } from '../data/cars'
-import { leggTilBil, oppdaterBil, lagId, finnBil } from '../stores/biler'
+import { leggTilBil, oppdaterBil, finnBil } from '../stores/biler'
 
 const props = defineProps<{ id?: string }>()
 const router = useRouter()
@@ -38,7 +37,7 @@ async function hentFraFinn() {
     if (data.hjuldrift) s.hjuldrift = data.hjuldrift
     if (data.finnkode) s.finnkode = data.finnkode
     if (data.finnUrl) s.finnUrl = data.finnUrl
-    hentStatus.value = `Hentet ${data.merke} ${data.modell}. Fyll inn variant, lading, garanti og vurdering, og lagre.`
+    hentStatus.value = `Hentet ${data.merke} ${data.modell}. Fyll inn variant, lading og garanti, og lagre. Vurdering setter du paa detaljsiden.`
   } catch (e) {
     hentFeil.value = (e as Error).message
   } finally {
@@ -72,20 +71,19 @@ const s = reactive({
   garantiKm: eksisterende?.garantiKm ?? 0,
   garantiNotat: eksisterende?.garantiNotat ?? '',
   finnkode: eksisterende?.finnkode ?? '',
-  finnUrl: eksisterende?.finnUrl ?? '',
-  vurdering: eksisterende?.vurdering ?? 5,
-  vurderingBegrunnelse: eksisterende?.vurderingBegrunnelse ?? ''
+  finnUrl: eksisterende?.finnUrl ?? ''
 })
 
-function lagre() {
+const lagrer = ref(false)
+
+async function lagre() {
   if (!s.merke.trim() || !s.modell.trim()) {
     feil.value = 'Merke og modell maa fylles ut.'
     return
   }
+  feil.value = ''
   const finnkode = s.finnkode.trim()
-  const id = eksisterende ? eksisterende.id : lagId(s.merke.trim(), s.modell.trim(), s.modellaar)
-  const bil: Car = {
-    id,
+  const data = {
     finnkode,
     finnUrl: s.finnUrl.trim() || (finnkode ? `https://www.finn.no/mobility/item/${finnkode}` : ''),
     merke: s.merke.trim(),
@@ -95,7 +93,7 @@ function lagre() {
     km: s.km,
     pris: s.pris,
     effektHk: s.effektHk,
-    batteriKwh: s.batteriKwh || null,
+    batteriKwh: s.batteriKwh,
     rekkeviddeWltpKm: s.rekkeviddeWltpKm,
     ladehastighetKw: s.ladehastighetKw,
     ladetid10til80Min: s.ladetid10til80Min,
@@ -108,18 +106,19 @@ function lagre() {
     multimedia: s.multimedia.trim(),
     kjoreassistanse: s.kjoreassistanse.trim(),
     setemuligheter: s.setemuligheter.trim(),
-    garantiMnd: s.garantiMnd || null,
-    garantiKm: s.garantiKm || null,
-    garantiNotat: s.garantiNotat.trim(),
-    vurdering: Math.min(10, Math.max(1, s.vurdering)),
-    vurderingBegrunnelse: s.vurderingBegrunnelse.trim()
+    garantiMnd: s.garantiMnd,
+    garantiKm: s.garantiKm,
+    garantiNotat: s.garantiNotat.trim()
   }
-  if (erRedigering.value) {
-    oppdaterBil(bil)
-  } else {
-    leggTilBil(bil)
+  lagrer.value = true
+  try {
+    const bil = eksisterende ? await oppdaterBil(eksisterende.id, data) : await leggTilBil(data)
+    router.push({ name: 'detail', params: { id: bil.id } })
+  } catch (e) {
+    feil.value = (e as Error).message
+  } finally {
+    lagrer.value = false
   }
-  router.push({ name: 'detail', params: { id } })
 }
 </script>
 
@@ -220,19 +219,20 @@ function lagre() {
       </fieldset>
 
       <fieldset>
-        <legend>FINN &amp; vurdering</legend>
+        <legend>FINN</legend>
         <div class="form-grid">
           <label class="form-field">FINN-kode<input v-model="s.finnkode" type="text" /></label>
           <label class="form-field">FINN-URL (valgfritt)<input v-model="s.finnUrl" type="text" placeholder="fylles ut fra FINN-kode" /></label>
-          <label class="form-field">Vurdering (1–10)<input v-model.number="s.vurdering" type="number" min="1" max="10" /></label>
-          <label class="form-field wide">Begrunnelse<input v-model="s.vurderingBegrunnelse" type="text" /></label>
         </div>
+        <div class="slider-help">Vurderingen (1–10) setter du og Olga hver for dere paa detaljsiden etter lagring.</div>
       </fieldset>
 
       <p v-if="feil" class="form-error">{{ feil }}</p>
 
       <div class="detail-actions">
-        <button type="submit" class="btn" style="max-width: 220px">{{ erRedigering ? 'Lagre endringer' : 'Lagre bil' }}</button>
+        <button type="submit" class="btn" style="max-width: 220px" :disabled="lagrer">
+          {{ lagrer ? 'Lagrer…' : erRedigering ? 'Lagre endringer' : 'Lagre bil' }}
+        </button>
         <RouterLink class="btn secondary" :to="{ name: 'list' }" style="max-width: 160px; text-align: center">Avbryt</RouterLink>
       </div>
     </form>

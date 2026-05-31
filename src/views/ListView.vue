@@ -2,18 +2,20 @@
 import { computed, ref } from 'vue'
 import {
   biler,
+  lastet,
+  feil,
   merker,
   modellerForMerke,
   fjernBil,
-  gjenopprettStandard,
-  antallFjernet
+  snittRating
 } from '../stores/biler'
 import { vektetScore, kriterier } from '../stores/vekting'
+import type { Car } from '../data/cars'
 import StarRating from '../components/StarRating.vue'
 
 const valgtMerke = ref('')
 const valgtModell = ref('')
-// 'vektet' | 'vurdering' | en kriterium-noekkel (pris, rekkevidde, ...)
+// 'vektet' | 'snitt' | en kriterium-noekkel (pris, rekkevidde, ...)
 const sortering = ref<string>('vektet')
 
 const tilgjengeligeModeller = computed(() => modellerForMerke(valgtMerke.value))
@@ -21,19 +23,6 @@ const tilgjengeligeModeller = computed(() => modellerForMerke(valgtMerke.value))
 function nullstill() {
   valgtMerke.value = ''
   valgtModell.value = ''
-}
-
-// Eksport av billista som JSON (backup). Biler legges til via FINN-lenke,
-// ikke via JSON-import.
-function eksporter() {
-  const data = JSON.stringify(biler.value, null, 2)
-  const blob = new Blob([data], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'nykjerre-biler.json'
-  a.click()
-  URL.revokeObjectURL(url)
 }
 
 function onMerkeEndret() {
@@ -51,7 +40,7 @@ const filtrerte = computed(() => {
   })
   const kriterium = kriterier.find((k) => k.key === sortering.value)
   liste = [...liste].sort((a, b) => {
-    if (sortering.value === 'vurdering') return b.vurdering - a.vurdering
+    if (sortering.value === 'snitt') return (snittRating(b) ?? -1) - (snittRating(a) ?? -1)
     if (kriterium) {
       const diff = kriterium.get(a) - kriterium.get(b)
       return kriterium.hoyereErBedre ? -diff : diff
@@ -61,7 +50,15 @@ const filtrerte = computed(() => {
   return liste
 })
 
-function garantiTekst(mnd: number | null, kmGr: number | null): string {
+async function fjern(car: Car) {
+  try {
+    await fjernBil(car.id)
+  } catch (e) {
+    feil.value = (e as Error).message
+  }
+}
+
+function garantiTekst(mnd: number, kmGr: number): string {
   if (!mnd) return 'Se annonse'
   const aar = Math.floor(mnd / 12)
   const restMnd = mnd % 12
@@ -90,19 +87,18 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
       <label for="sort">Sorter etter</label>
       <select id="sort" v-model="sortering">
         <option value="vektet">Beste kjop (din vekting)</option>
-        <option value="vurdering">Redaksjonell vurdering</option>
+        <option value="snitt">Snitt-vurdering</option>
         <option v-for="k in kriterier" :key="k.key" :value="k.key">{{ k.label }}</option>
       </select>
     </div>
     <button class="reset" @click="nullstill">Nullstill</button>
     <RouterLink :to="{ name: 'add' }" class="reset" style="text-decoration: none">➕ Ny bil</RouterLink>
     <RouterLink :to="{ name: 'settings' }" class="reset" style="text-decoration: none">⚖️ Tilpass vekting</RouterLink>
-    <button class="reset" title="Last ned billista som JSON (backup)" @click="eksporter">⬇️ Eksporter</button>
-    <button v-if="antallFjernet > 0" class="reset" @click="gjenopprettStandard">
-      ↺ Gjenopprett {{ antallFjernet }} fjernet
-    </button>
     <span class="result-count">{{ filtrerte.length }} biler</span>
   </section>
+
+  <p v-if="feil" class="form-error" style="margin-bottom: 16px">{{ feil }}</p>
+  <p v-if="!lastet" class="note">Laster biler…</p>
 
   <section class="grid">
     <article v-for="car in filtrerte" :key="car.id" class="card">
@@ -115,11 +111,15 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
       </div>
 
       <div class="rating">
-        <span class="score-pill" :title="'Vektet totalscore basert paa din vekting'">
+        <span class="score-pill" title="Vektet totalscore basert paa din vekting">
           {{ vektetScore(car).toFixed(1) }}<span class="score-pill-max">/10</span>
         </span>
         <span class="score-label">din vekting</span>
-        <StarRating :value="car.vurdering" />
+        <template v-if="snittRating(car) !== null">
+          <StarRating :value="Math.round(snittRating(car)!)" />
+          <span class="score-label">snitt {{ snittRating(car)!.toFixed(1) }} ({{ car.ratings.length }})</span>
+        </template>
+        <span v-else class="score-label">ingen vurdering enda</span>
       </div>
 
       <div class="specs">
@@ -131,13 +131,15 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
         <div class="spec"><span class="k">Garanti</span><span>{{ garantiTekst(car.garantiMnd, car.garantiKm) }}</span></div>
       </div>
 
+      <div v-if="car.addedByName" class="lagt-til-av">Lagt til av {{ car.addedByName }}</div>
+
       <div class="card-actions">
         <RouterLink class="btn" :to="{ name: 'detail', params: { id: car.id } }">Detaljer</RouterLink>
         <a v-if="car.finnUrl" class="btn secondary" :href="car.finnUrl" target="_blank" rel="noopener">FINN</a>
-        <button class="btn-remove" :title="'Fjern ' + car.merke + ' ' + car.modell + ' fra lista'" @click="fjernBil(car.id)">✕</button>
+        <button class="btn-remove" :title="'Fjern ' + car.merke + ' ' + car.modell" @click="fjern(car)">✕</button>
       </div>
     </article>
   </section>
 
-  <p v-if="filtrerte.length === 0" class="note">Ingen biler matcher filteret.</p>
+  <p v-if="lastet && filtrerte.length === 0 && !feil" class="note">Ingen biler matcher filteret.</p>
 </template>

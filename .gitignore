@@ -14,6 +14,12 @@ local.settings.json
 api/bin
 api/obj
 
+# Azurite (lokal storage-emulator)
+.azurite-data
+__azurite_db*__.json
+__blobstorage__
+__queuestorage__
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

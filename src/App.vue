@@ -2,8 +2,12 @@
 import { onMounted } from 'vue'
 import { RouterView, RouterLink } from 'vue-router'
 import { auth, lastBruker, loggInn, loggUt } from './stores/auth'
+import { lastBiler } from './stores/biler'
 
-onMounted(lastBruker)
+onMounted(() => {
+  lastBruker()
+  lastBiler()
+})
 </script>
 
 <template>

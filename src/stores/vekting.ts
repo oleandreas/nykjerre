@@ -1,5 +1,6 @@
-import { reactive, watch } from 'vue'
-import { cars, type Car } from '../data/cars'
+import { reactive, watch, computed } from 'vue'
+import { type Car } from '../data/cars'
+import { biler } from './biler'
 
 // Vekter for hvert kriterium (0-10). Hoeyere vekt = teller mer i totalscoren.
 export interface Vekter {
@@ -76,19 +77,22 @@ export function nullstillVekter(): void {
   Object.assign(vekter, standardVekter)
 }
 
-// Min/maks per kriterium beregnes en gang (bildataene er statiske).
-const omrader: Record<keyof Vekter, { min: number; max: number }> = (() => {
+// Min/maks per kriterium beregnes mot den aktive bil-lista, slik at scoren
+// renormaliseres naar biler legges til eller fjernes.
+const omrader = computed<Record<keyof Vekter, { min: number; max: number }>>(() => {
   const r = {} as Record<keyof Vekter, { min: number; max: number }>
   for (const k of kriterier) {
-    const verdier = cars.map(k.get)
-    r[k.key] = { min: Math.min(...verdier), max: Math.max(...verdier) }
+    const verdier = biler.value.map(k.get)
+    r[k.key] = verdier.length
+      ? { min: Math.min(...verdier), max: Math.max(...verdier) }
+      : { min: 0, max: 0 }
   }
   return r
-})()
+})
 
 // Normaliser et kriterium til 0-1, retningsbestemt (1 = best).
 function normalisert(c: Car, k: Kriterium): number {
-  const { min, max } = omrader[k.key]
+  const { min, max } = omrader.value[k.key]
   if (max === min) return 1
   const v = (k.get(c) - min) / (max - min)
   return k.hoyereErBedre ? v : 1 - v

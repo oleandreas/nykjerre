@@ -4,6 +4,7 @@ import App from './App.vue'
 import ListView from './views/ListView.vue'
 import DetailView from './views/DetailView.vue'
 import SettingsView from './views/SettingsView.vue'
+import AddCarView from './views/AddCarView.vue'
 import './style.css'
 
 const router = createRouter({
@@ -11,6 +12,7 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'list', component: ListView },
     { path: '/vekting', name: 'settings', component: SettingsView },
+    { path: '/ny-bil', name: 'add', component: AddCarView },
     { path: '/bil/:id', name: 'detail', component: DetailView, props: true }
   ],
   scrollBehavior() {

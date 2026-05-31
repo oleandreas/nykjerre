@@ -507,3 +507,104 @@ button.reset:disabled {
   font-weight: 700;
   font-size: 14px;
 }
+
+/* Fjern-knapp */
+.btn-remove {
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.btn-remove:hover {
+  background: #3a1d22;
+  border-color: #b3434f;
+  color: #ff8a96;
+}
+
+.btn-remove.wide {
+  flex: 1;
+  font-weight: 600;
+}
+
+.detail-actions {
+  margin-top: 22px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Skjema for ny bil */
+.bil-form {
+  margin-top: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.bil-form fieldset {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px 18px;
+  margin: 0;
+}
+
+.bil-form legend {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 0 6px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.form-field.wide {
+  grid-column: 1 / -1;
+}
+
+input[type='text'],
+input[type='number'],
+textarea {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  width: 100%;
+}
+
+input[type='text']:focus,
+input[type='number']:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.form-error {
+  color: #ff8a96;
+  font-size: 14px;
+  margin: 0;
+}

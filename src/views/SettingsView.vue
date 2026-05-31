@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { cars } from '../data/cars'
+import { biler } from '../stores/biler'
 import { vekter, kriterier, nullstillVekter, standardVekter, vektetScore } from '../stores/vekting'
 
-// Live-rangering: oppdateres automatisk naar en vekt endres, fordi
-// vektetScore leser den reaktive vekt-storen.
+// Live-rangering: oppdateres automatisk naar en vekt endres eller biler
+// legges til/fjernes, fordi den leser de reaktive storene.
 const rangert = computed(() =>
-  [...cars]
+  [...biler.value]
     .map((c) => ({ car: c, score: vektetScore(c) }))
     .sort((a, b) => b.score - a.score)
 )

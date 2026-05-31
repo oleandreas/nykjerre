@@ -1,13 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { cars } from '../data/cars'
+import { useRouter } from 'vue-router'
+import { finnBil, fjernBil } from '../stores/biler'
 import { vektetScore } from '../stores/vekting'
 import StarRating from '../components/StarRating.vue'
 
 const props = defineProps<{ id: string }>()
-const car = computed(() => cars.find((c) => c.id === props.id))
+const router = useRouter()
+const car = computed(() => finnBil(props.id))
 
 const kr = (n: number) => n.toLocaleString('no-NO') + ' kr'
+
+function fjern() {
+  fjernBil(props.id)
+  router.push({ name: 'list' })
+}
 
 function garantiTekst(mnd: number | null, kmGr: number | null): string {
   if (!mnd) return 'Se annonse'
@@ -90,9 +97,10 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
       </div>
     </div>
 
-    <p style="margin-top: 22px">
-      <a class="btn secondary" :href="car.finnUrl" target="_blank" rel="noopener" style="display: inline-block; max-width: 220px">Se annonsen på FINN ↗</a>
-    </p>
+    <div class="detail-actions">
+      <a v-if="car.finnUrl" class="btn secondary" :href="car.finnUrl" target="_blank" rel="noopener">Se annonsen på FINN ↗</a>
+      <button class="btn-remove wide" @click="fjern">✕ Fjern bilen fra lista</button>
+    </div>
 
     <p class="note">
       Felt merket med “~” (ladehastighet, ladetid, frunk og volum med seter nedfelt) er modelltypiske

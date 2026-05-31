@@ -10,6 +10,7 @@ import { RouterView, RouterLink } from 'vue-router'
       <nav class="app-nav">
         <RouterLink :to="{ name: 'list' }" class="nav-link">Oversikt</RouterLink>
         <RouterLink :to="{ name: 'settings' }" class="nav-link">⚖️ Vekting</RouterLink>
+        <RouterLink :to="{ name: 'add' }" class="nav-link">➕ Ny bil</RouterLink>
       </nav>
     </div>
   </header>

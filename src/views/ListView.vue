@@ -1,12 +1,20 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { cars, merker, modellerForMerke } from '../data/cars'
-import { vektetScore } from '../stores/vekting'
+import {
+  biler,
+  merker,
+  modellerForMerke,
+  fjernBil,
+  gjenopprettStandard,
+  antallFjernet
+} from '../stores/biler'
+import { vektetScore, kriterier } from '../stores/vekting'
 import StarRating from '../components/StarRating.vue'
 
 const valgtMerke = ref('')
 const valgtModell = ref('')
-const sortering = ref<'vektet' | 'vurdering' | 'pris' | 'rekkevidde'>('vektet')
+// 'vektet' | 'vurdering' | en kriterium-noekkel (pris, rekkevidde, ...)
+const sortering = ref<string>('vektet')
 
 const tilgjengeligeModeller = computed(() => modellerForMerke(valgtMerke.value))
 
@@ -23,15 +31,18 @@ const kr = (n: number) => n.toLocaleString('no-NO') + ' kr'
 const km = (n: number) => n.toLocaleString('no-NO') + ' km'
 
 const filtrerte = computed(() => {
-  let liste = cars.filter((c) => {
+  let liste = biler.value.filter((c) => {
     if (valgtMerke.value && c.merke !== valgtMerke.value) return false
     if (valgtModell.value && c.modell !== valgtModell.value) return false
     return true
   })
+  const kriterium = kriterier.find((k) => k.key === sortering.value)
   liste = [...liste].sort((a, b) => {
-    if (sortering.value === 'pris') return a.pris - b.pris
-    if (sortering.value === 'rekkevidde') return b.rekkeviddeWltpKm - a.rekkeviddeWltpKm
     if (sortering.value === 'vurdering') return b.vurdering - a.vurdering
+    if (kriterium) {
+      const diff = kriterium.get(a) - kriterium.get(b)
+      return kriterium.hoyereErBedre ? -diff : diff
+    }
     return vektetScore(b) - vektetScore(a)
   })
   return liste
@@ -52,7 +63,7 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
       <label for="merke">Merke</label>
       <select id="merke" v-model="valgtMerke" @change="onMerkeEndret">
         <option value="">Alle merker</option>
-        <option v-for="m in merker()" :key="m" :value="m">{{ m }}</option>
+        <option v-for="m in merker" :key="m" :value="m">{{ m }}</option>
       </select>
     </div>
     <div class="filter-field">
@@ -67,12 +78,15 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
       <select id="sort" v-model="sortering">
         <option value="vektet">Beste kjop (din vekting)</option>
         <option value="vurdering">Redaksjonell vurdering</option>
-        <option value="pris">Lavest pris</option>
-        <option value="rekkevidde">Lengst rekkevidde</option>
+        <option v-for="k in kriterier" :key="k.key" :value="k.key">{{ k.label }}</option>
       </select>
     </div>
     <button class="reset" @click="nullstill">Nullstill</button>
+    <RouterLink :to="{ name: 'add' }" class="reset" style="text-decoration: none">➕ Ny bil</RouterLink>
     <RouterLink :to="{ name: 'settings' }" class="reset" style="text-decoration: none">⚖️ Tilpass vekting</RouterLink>
+    <button v-if="antallFjernet > 0" class="reset" @click="gjenopprettStandard">
+      ↺ Gjenopprett {{ antallFjernet }} fjernet
+    </button>
     <span class="result-count">{{ filtrerte.length }} biler</span>
   </section>
 
@@ -105,7 +119,8 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
 
       <div class="card-actions">
         <RouterLink class="btn" :to="{ name: 'detail', params: { id: car.id } }">Detaljer</RouterLink>
-        <a class="btn secondary" :href="car.finnUrl" target="_blank" rel="noopener">FINN</a>
+        <a v-if="car.finnUrl" class="btn secondary" :href="car.finnUrl" target="_blank" rel="noopener">FINN</a>
+        <button class="btn-remove" :title="'Fjern ' + car.merke + ' ' + car.modell + ' fra lista'" @click="fjernBil(car.id)">✕</button>
       </div>
     </article>
   </section>

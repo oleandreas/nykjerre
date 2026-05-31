@@ -86,7 +86,7 @@ function garantiTekst(mnd: number, kmGr: number): string {
     <div class="filter-field">
       <label for="sort">Sorter etter</label>
       <select id="sort" v-model="sortering">
-        <option value="vektet">Beste kjop (din vekting)</option>
+        <option value="vektet">Beste kjøp (din vekting)</option>
         <option value="snitt">Snitt-vurdering</option>
         <option v-for="k in kriterier" :key="k.key" :value="k.key">{{ k.label }}</option>
       </select>
@@ -111,7 +111,7 @@ function garantiTekst(mnd: number, kmGr: number): string {
       </div>
 
       <div class="rating">
-        <span class="score-pill" title="Vektet totalscore basert paa din vekting">
+        <span class="score-pill" title="Vektet totalscore basert på din vekting">
           {{ vektetScore(car).toFixed(1) }}<span class="score-pill-max">/10</span>
         </span>
         <span class="score-label">din vekting</span>

@@ -48,15 +48,15 @@ const erEndret = computed(() =>
       </div>
 
       <p class="note">
-        Hver vekt gaar fra 0 (ignoreres) til 10 (teller mest). Totalscoren er et vektet snitt der hver
+        Hver vekt går fra 0 (ignoreres) til 10 (teller mest). Totalscoren er et vektet snitt der hver
         egenskap normaliseres mot de andre bilene i utvalget, slik at 10 tilsvarer det beste og 0 det
-        svakeste paa den egenskapen. Innstillingene lagres lokalt i nettleseren.
+        svakeste på den egenskapen. Vektingen er din egen og lagres lokalt i nettleseren.
       </p>
     </section>
 
     <section class="detail vekting-panel">
       <h1 style="font-size: 22px">Rangering</h1>
-      <div class="sub" style="margin-bottom: 14px">Basert paa vektingen din</div>
+      <div class="sub" style="margin-bottom: 14px">Basert på vektingen din</div>
       <ol class="rangering">
         <li v-for="(rad, i) in rangert" :key="rad.car.id" class="rang-rad">
           <span class="rang-nr">{{ i + 1 }}</span>

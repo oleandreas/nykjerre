@@ -37,7 +37,7 @@ async function hentFraFinn() {
     if (data.hjuldrift) s.hjuldrift = data.hjuldrift
     if (data.finnkode) s.finnkode = data.finnkode
     if (data.finnUrl) s.finnUrl = data.finnUrl
-    hentStatus.value = `Hentet ${data.merke} ${data.modell}. Fyll inn variant, lading og garanti, og lagre. Vurdering setter du paa detaljsiden.`
+    hentStatus.value = `Hentet ${data.merke} ${data.modell}. Fyll inn variant, lading og garanti, og lagre. Vurdering setter du på detaljsiden.`
   } catch (e) {
     hentFeil.value = (e as Error).message
   } finally {
@@ -78,7 +78,7 @@ const lagrer = ref(false)
 
 async function lagre() {
   if (!s.merke.trim() || !s.modell.trim()) {
-    feil.value = 'Merke og modell maa fylles ut.'
+    feil.value = 'Merke og modell må fylles ut.'
     return
   }
   feil.value = ''
@@ -224,7 +224,7 @@ async function lagre() {
           <label class="form-field">FINN-kode<input v-model="s.finnkode" type="text" /></label>
           <label class="form-field">FINN-URL (valgfritt)<input v-model="s.finnUrl" type="text" placeholder="fylles ut fra FINN-kode" /></label>
         </div>
-        <div class="slider-help">Vurderingen (1–10) setter du og Olga hver for dere paa detaljsiden etter lagring.</div>
+        <div class="slider-help">Vurderingen (1–10) setter du og Olga hver for dere på detaljsiden etter lagring.</div>
       </fieldset>
 
       <p v-if="feil" class="form-error">{{ feil }}</p>

@@ -23,7 +23,7 @@ onMounted(() => {
           <button v-else class="nav-link" @click="loggInn">Logg inn med Microsoft</button>
         </div>
       </div>
-      <p>Aktuelle kandidater fra FINN-favorittene. Filtrer på merke og modell, og se vurderingen (1–10⭐, der 10 = beste kjop).</p>
+      <p>Aktuelle kandidater fra FINN-favorittene. Filtrer på merke og modell, og se vurderingen (1–10⭐, der 10 = beste kjøp).</p>
       <nav class="app-nav">
         <RouterLink :to="{ name: 'list' }" class="nav-link">Oversikt</RouterLink>
         <RouterLink :to="{ name: 'settings' }" class="nav-link">⚖️ Vekting</RouterLink>

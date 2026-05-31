@@ -189,7 +189,7 @@ app.http('carReview', {
       return { status: 400, jsonBody: { error: 'Ugyldig URL.' } }
     }
     if (maal.protocol !== 'https:' || !TILLATTE_VERTER.test(maal.hostname)) {
-      return { status: 400, jsonBody: { error: 'Bare lenker til nybiltester.no, motor.no eller elbil.no stoettes.' } }
+      return { status: 400, jsonBody: { error: 'Bare lenker til nybiltester.no, motor.no eller elbil.no støttes.' } }
     }
 
     let dom

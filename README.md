@@ -1,6 +1,6 @@
 # nykjerre
 
-Oversikt og vurdering av aktuelle elbiler fra en FINN-favorittliste. Filtrer paa merke og modell, sorter, og se en subjektiv vurdering fra 1-10 stjerner per bil (10 = beste kjop).
+Oversikt og vurdering av aktuelle elbiler fra en FINN-favorittliste. Filtrer på merke og modell, sorter, og se en subjektiv vurdering fra 1-10 stjerner per bil (10 = beste kjøp).
 
 Bygget med Vue 3 + TypeScript + Vue Router (Vite), hostet paa **Azure Static Web Apps** med en Azure Functions-backend (`api/`) og Microsoft-innlogging via SWA EasyAuth.
 

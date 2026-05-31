@@ -45,7 +45,7 @@ watch(
 )
 
 function sokeLenke(kilde: string): string {
-  // Bruk sidenes egne soek (begge stoetter ?s=<soeketekst>).
+  // Bruk sidenes egne søk (begge støtter ?s=<søketekst>).
   const domene = kilde === 'nybiltester' ? 'www.nybiltester.no' : 'www.motor.no'
   const q = `${car.value?.merke || ''} ${car.value?.modell || ''}`.trim()
   return `https://${domene}/?s=${encodeURIComponent(q)}`
@@ -148,7 +148,7 @@ function garantiTekst(mnd: number, kmGr: number): string {
         </template>
       </div>
       <p style="margin-top: 6px; font-size: 13px; color: var(--muted)">
-        Lagt til av {{ car.addedByName || 'ukjent' }}. Den vektede scoren er basert paa
+        Lagt til av {{ car.addedByName || 'ukjent' }}. Den vektede scoren er basert på
         <RouterLink :to="{ name: 'settings' }">vektingen din</RouterLink>.
       </p>
 
@@ -249,7 +249,7 @@ function garantiTekst(mnd: number, kmGr: number): string {
       </div>
 
       <div class="detail-block">
-        <h3>Kjoreassistanse</h3>
+        <h3>Kjøreassistanse</h3>
         <p>{{ car.kjoreassistanse }}</p>
       </div>
 

@@ -26,7 +26,7 @@ export interface Kriterium {
 export const kriterier: Kriterium[] = [
   { key: 'pris', label: 'Lav pris', hjelp: 'Billigere bil gir hoeyere score', get: (c) => c.pris, hoyereErBedre: false },
   { key: 'rekkevidde', label: 'Lang rekkevidde', hjelp: 'WLTP-rekkevidde', get: (c) => c.rekkeviddeWltpKm, hoyereErBedre: true },
-  { key: 'garanti', label: 'Lang garanti', hjelp: 'Gjenvaerende garanti i maaneder', get: (c) => c.garantiMnd ?? 0, hoyereErBedre: true },
+  { key: 'garanti', label: 'Lang garanti', hjelp: 'Gjenværende garanti i måneder', get: (c) => c.garantiMnd ?? 0, hoyereErBedre: true },
   { key: 'km', label: 'Lav kilometerstand', hjelp: 'Mindre kjoert gir hoeyere score', get: (c) => c.km, hoyereErBedre: false },
   { key: 'effekt', label: 'Hoey effekt', hjelp: 'Hestekrefter', get: (c) => c.effektHk, hoyereErBedre: true },
   { key: 'ladehastighet', label: 'Rask lading', hjelp: 'Maks DC-ladeeffekt (kW)', get: (c) => c.ladehastighetKw, hoyereErBedre: true },

@@ -29,7 +29,7 @@ export const seedCars: SeedBil[] = [
     "garantiKm": 160000,
     "garantiNotat": "Resterende nybilgaranti (76 md. / 160 000 km)",
     "vurdering": 9,
-    "vurderingBegrunnelse": "Lav km, svaert lang gjenvaerende garanti, god plass og rekkevidde til en konkurransedyktig pris. Sterkeste totalpakke."
+    "vurderingBegrunnelse": "Lav km, svært lang gjenværende garanti, god plass og rekkevidde til en konkurransedyktig pris. Sterkeste totalpakke."
   },
   {
     "id": "xpeng-g6-orre",
@@ -52,14 +52,14 @@ export const seedCars: SeedBil[] = [
     "bagasjeromSeterNedL": 1374,
     "seter": 5,
     "hjuldrift": "Firehjulsdrift",
-    "multimedia": "15,6\" touchskjerm, digitalt foererdisplay, DAB, navigasjon, traadloes lading, nettleser, stemmeassistent",
+    "multimedia": "15,6\" touchskjerm, digitalt førerdisplay, DAB, navigasjon, trådløs lading, nettleser, stemmeassistent",
     "kjoreassistanse": "XPILOT: adaptiv cruise, 360-kamera, blindsone, auto park, filholder, skiltgjenkjenning, tretthetsvarsling",
     "setemuligheter": "El. skinnseter m/minne, varme/ventilasjon/massasje foran, varme bak, korsrygg, delt baksete, varmepumpe",
     "garantiMnd": 72,
     "garantiKm": 160000,
-    "garantiNotat": "Resterende nybilgaranti (ca. 6 aar / 160 000 km). Privat selger.",
+    "garantiNotat": "Resterende nybilgaranti (ca. 6 år / 160 000 km). Privat selger.",
     "vurdering": 9,
-    "vurderingBegrunnelse": "Lavest km av alle (9 352), 800V og 12 min lading, varmepumpe. Bare litt hoeyere pris enn topp-kandidaten gjoer den nesten like sterk."
+    "vurderingBegrunnelse": "Lavest km av alle (9 352), 800V og 12 min lading, varmepumpe. Bare litt høyere pris enn topp-kandidaten gjør den nesten like sterk."
   },
   {
     "id": "changan-deepal-s05",
@@ -119,7 +119,7 @@ export const seedCars: SeedBil[] = [
     "garantiKm": 138000,
     "garantiNotat": "Nybilgaranti (80 md. / 138 000 km)",
     "vurdering": 8,
-    "vurderingBegrunnelse": "Voldsom ytelse (751 hk), 800V superlading, mye plass og lang garanti. Litt hoeyere pris demper scoren noe."
+    "vurderingBegrunnelse": "Voldsom ytelse (751 hk), 800V superlading, mye plass og lang garanti. Litt høyere pris demper scoren noe."
   },
   {
     "id": "mg-im6-ny-rwd",
@@ -142,14 +142,14 @@ export const seedCars: SeedBil[] = [
     "bagasjeromSeterNedL": 1700,
     "seter": 5,
     "hjuldrift": "Bakhjulsdrift",
-    "multimedia": "Stor skjerm, head-up display, DAB, navigasjon, 20 hoeyttalere premium lyd",
-    "kjoreassistanse": "Adaptiv cruise, filholder, 360-kamera, noedbremsassistent, frontkamera",
+    "multimedia": "Stor skjerm, head-up display, DAB, navigasjon, 20 høyttalere premium lyd",
+    "kjoreassistanse": "Adaptiv cruise, filholder, 360-kamera, nødbremsassistent, frontkamera",
     "setemuligheter": "El. seter m/minne, ventilasjon og massasje foran, varme, skinn, panorama, nedfellbart baksete",
     "garantiMnd": 84,
     "garantiKm": 150000,
     "garantiNotat": "Nybilgaranti fra 1. gang reg. (84 md. / 150 000 km)",
     "vurdering": 8,
-    "vurderingBegrunnelse": "Helt ny (10 km), lengst rekkevidde i klassen (545 km) og full 7 aars garanti. RWD og lavere effekt enn AWD-soesteren, men best paa rekkevidde/garanti."
+    "vurderingBegrunnelse": "Helt ny (10 km), lengst rekkevidde i klassen (545 km) og full 7 års garanti. RWD og lavere effekt enn AWD-søsteren, men best paa rekkevidde/garanti."
   },
   {
     "id": "mg-im6-rwd-moss",
@@ -172,7 +172,7 @@ export const seedCars: SeedBil[] = [
     "bagasjeromSeterNedL": 1700,
     "seter": 5,
     "hjuldrift": "Bakhjulsdrift",
-    "multimedia": "26,3\" ultrabred skjerm, traadloes CarPlay/Android Auto, DAB, navigasjon, OTA, traadloes lading",
+    "multimedia": "26,3\" ultrabred skjerm, trådløs CarPlay/Android Auto, DAB, navigasjon, OTA, trådløs lading",
     "kjoreassistanse": "Adaptiv cruise, iAD assistent, 360-kamera, blindsone, auto park, nattsyn, skiltgjenkjenning, firehjulsstyring",
     "setemuligheter": "El. skinnseter m/minne, varme/ventilasjon/massasje foran, varme bak, korsrygg, delt baksete, panorama, varmepumpe",
     "garantiMnd": 84,
@@ -207,7 +207,7 @@ export const seedCars: SeedBil[] = [
     "setemuligheter": "El. sportsseter, skinn/alcantara, delt baksete",
     "garantiMnd": 48,
     "garantiKm": 100000,
-    "garantiNotat": "Tilnaermet ny - full nybilgaranti (ca. 48 md. / 100 000 km)",
+    "garantiNotat": "Tilnærmet ny - full nybilgaranti (ca. 48 md. / 100 000 km)",
     "vurdering": 7,
     "vurderingBegrunnelse": "Toppmodell med lengst rekkevidde og rask lading, men ligger i oevre prissjikt."
   },
@@ -237,9 +237,9 @@ export const seedCars: SeedBil[] = [
     "setemuligheter": "El. sportsseter, skinn/alcantara, delt baksete",
     "garantiMnd": 60,
     "garantiKm": null,
-    "garantiNotat": "Demobil hos forhandler, full nybilgaranti + 5 aar reklamasjonsrett. Hengerfeste og 21\" vinterhjul inkl.",
+    "garantiNotat": "Demobil hos forhandler, full nybilgaranti + 5 år reklamasjonsrett. Hengerfeste og 21\" vinterhjul inkl.",
     "vurdering": 6,
-    "vurderingBegrunnelse": "Samme toppmodell som soesteren, men hoeyest pris i utvalget (599 900). Ekstrautstyr (hengerfeste/vinterhjul) veier litt opp."
+    "vurderingBegrunnelse": "Samme toppmodell som søsteren, men høyest pris i utvalget (599 900). Ekstrautstyr (hengerfeste/vinterhjul) veier litt opp."
   },
   {
     "id": "smart-5-brabus-dilling",
@@ -267,9 +267,9 @@ export const seedCars: SeedBil[] = [
     "setemuligheter": "El. sportsseter, skinn/alcantara, delt baksete",
     "garantiMnd": 48,
     "garantiKm": null,
-    "garantiNotat": "Tilnaermet ny, nybilgaranti fra 1. gang reg. (FINN oppgir effekt feil som 190 hk; Brabus er 646 hk).",
+    "garantiNotat": "Tilnærmet ny, nybilgaranti fra 1. gang reg. (FINN oppgir effekt feil som 190 hk; Brabus er 646 hk).",
     "vurdering": 6,
-    "vurderingBegrunnelse": "Lekker matt graa Brabus med hengerfeste, men samme hoeye pris (599 900) som den andre forhandler-Brabusen."
+    "vurderingBegrunnelse": "Lekker matt graa Brabus med hengerfeste, men samme høye pris (599 900) som den andre forhandler-Brabusen."
   },
   {
     "id": "exlantix-es",
@@ -292,9 +292,9 @@ export const seedCars: SeedBil[] = [
     "bagasjeromSeterNedL": 1100,
     "seter": 5,
     "hjuldrift": "Firehjulsdrift",
-    "multimedia": "Stor touchskjerm, digitalt display, 23 hoeyttalere, Apple CarPlay/Android Auto, DAB, navigasjon, traadloes lading for/bak, appstyring",
-    "kjoreassistanse": "Adaptiv cruise, 360-kamera, frontkamera, auto noedbrems, antiskrens/antispinn, parkeringssensorer",
-    "setemuligheter": "El. seter m/minne for/bak, varme/ventilasjon/massasje, skinn, 3-sone klima, panorama, ramme-loese doerer, moerktonede vinduer",
+    "multimedia": "Stor touchskjerm, digitalt display, 23 høyttalere, Apple CarPlay/Android Auto, DAB, navigasjon, trådløs lading for/bak, appstyring",
+    "kjoreassistanse": "Adaptiv cruise, 360-kamera, frontkamera, auto nødbrems, antiskrens/antispinn, parkeringssensorer",
+    "setemuligheter": "El. seter m/minne for/bak, varme/ventilasjon/massasje, skinn, 3-sone klima, panorama, rammeløse dører, mørktonede vinduer",
     "garantiMnd": 84,
     "garantiKm": 150000,
     "garantiNotat": "Nybilgaranti fra 1. gang reg. (84 md. / 150 000 km). 800V-plattform.",
@@ -354,12 +354,12 @@ export const seedCars: SeedBil[] = [
     "hjuldrift": "Firehjulsdrift",
     "multimedia": "Tre skjermer, Apple CarPlay, DAB, navigasjon, OTA, gjenfinningssystem",
     "kjoreassistanse": "Adaptiv cruise, 360-kamera, blindsoneassistent, auto park, filholder",
-    "setemuligheter": "El. seter, skinn, korsryggstotte, delt nedfellbart baksete",
+    "setemuligheter": "El. seter, skinn, korsryggstøtte, delt nedfellbart baksete",
     "garantiMnd": 24,
     "garantiKm": 120000,
-    "garantiNotat": "Resterende nybilgaranti (ca. rest av 5 aars merkegaranti fra 2023)",
+    "garantiNotat": "Resterende nybilgaranti (ca. rest av 5 års merkegaranti fra 2023)",
     "vurdering": 6,
-    "vurderingBegrunnelse": "Stor og kraftig premium-SUV, men hoey km og hoeyere pris gjoer den til et svakere kjoep enn G6."
+    "vurderingBegrunnelse": "Stor og kraftig premium-SUV, men høy km og høyere pris gjør den til et svakere kjøp enn G6."
   },
   {
     "id": "xpeng-g9-honefoss",
@@ -382,14 +382,14 @@ export const seedCars: SeedBil[] = [
     "bagasjeromSeterNedL": 1576,
     "seter": 5,
     "hjuldrift": "Firehjulsdrift",
-    "multimedia": "Tre infotainmentskjermer, DAB, navigasjon, soft close doerer",
+    "multimedia": "Tre infotainmentskjermer, DAB, navigasjon, soft close dører",
     "kjoreassistanse": "Adaptiv cruise, 360-kamera, blindsonevarsel, keyless go",
-    "setemuligheter": "El. skinnseter m/minne, massasje, varme for/bak, luftfjaering, panorama",
+    "setemuligheter": "El. skinnseter m/minne, massasje, varme for/bak, luftfjæring, panorama",
     "garantiMnd": 60,
     "garantiKm": 150000,
-    "garantiNotat": "Nybilgaranti (60 md. / 150 000 km) + 8 aar/160 000 km batterigaranti",
+    "garantiNotat": "Nybilgaranti (60 md. / 150 000 km) + 8 år/160 000 km batterigaranti",
     "vurdering": 5,
-    "vurderingBegrunnelse": "Velutstyrt med luftfjaering og svingbart hengerfeste, men hoeyest pris av G9-ene (588 000) trekker ned."
+    "vurderingBegrunnelse": "Velutstyrt med luftfjæring og svingbart hengerfeste, men høyest pris av G9-ene (588 000) trekker ned."
   },
   {
     "id": "xpeng-g9-sandvika",
@@ -414,12 +414,12 @@ export const seedCars: SeedBil[] = [
     "hjuldrift": "Firehjulsdrift",
     "multimedia": "Premium Cockpit (tre skjermer), Dynaudio, DAB, navigasjon",
     "kjoreassistanse": "Adaptiv cruise, 360-kamera, BLIS blindsone, skiltgjenkjenning",
-    "setemuligheter": "El. seter, massasje for/bak, varme for/bak, ventilasjon foran, luftfjaering, panorama",
+    "setemuligheter": "El. seter, massasje for/bak, varme for/bak, ventilasjon foran, luftfjæring, panorama",
     "garantiMnd": 54,
     "garantiKm": 147900,
-    "garantiNotat": "Nybilgaranti (54 md. / 147 900 km) + 8 aar/160 000 km batterigaranti",
+    "garantiNotat": "Nybilgaranti (54 md. / 147 900 km) + 8 år/160 000 km batterigaranti",
     "vurdering": 6,
-    "vurderingBegrunnelse": "Velutstyrt G9 med luftfjaering og varmepumpe til lavere pris enn Honefoss-bilen, men hoey km (52 100)."
+    "vurderingBegrunnelse": "Velutstyrt G9 med luftfjæring og varmepumpe til lavere pris enn Hønefoss-bilen, men høy km (52 100)."
   },
   {
     "id": "voyah-free",
@@ -444,12 +444,12 @@ export const seedCars: SeedBil[] = [
     "hjuldrift": "Firehjulsdrift",
     "multimedia": "Flere store skjermer, Apple CarPlay, DAB, navigasjon",
     "kjoreassistanse": "Adaptiv cruise, 360-kamera, massasje, nattsyn",
-    "setemuligheter": "El. skinnseter m/minne, massasje, luftfjaering, panorama",
+    "setemuligheter": "El. skinnseter m/minne, massasje, luftfjæring, panorama",
     "garantiMnd": 19,
     "garantiKm": 100000,
     "garantiNotat": "Resterende nybilgaranti (19 md. / 100 000 km)",
     "vurdering": 6,
-    "vurderingBegrunnelse": "Billig og kraftig med hoeyest hengervekt (2000 kg), men hoey km og kort gjenvaerende garanti."
+    "vurderingBegrunnelse": "Billig og kraftig med høyest hengervekt (2000 kg), men høy km og kort gjenværende garanti."
   },
   {
     "id": "voyah-free-melhus",
@@ -474,11 +474,11 @@ export const seedCars: SeedBil[] = [
     "hjuldrift": "Firehjulsdrift",
     "multimedia": "Tre 12,3\" skjermer, Dynaudio Hifi, DAB, navigasjon, Bluetooth",
     "kjoreassistanse": "Adaptiv cruise, ryggekamera/omgivelseskamera, nattkamera, fjernlysassistent, antiskrens/antispinn, parkeringssensorer",
-    "setemuligheter": "El. seter m/minne, varme/ventilasjon/massasje foran, skinn/delskinn, sportsseter, panorama, luftfjaering",
+    "setemuligheter": "El. seter m/minne, varme/ventilasjon/massasje foran, skinn/delskinn, sportsseter, panorama, luftfjæring",
     "garantiMnd": 19,
     "garantiKm": 100000,
     "garantiNotat": "Resterende nybilgaranti. 60 000 km service nylig utfoert. 1 eier.",
     "vurdering": 6,
-    "vurderingBegrunnelse": "Billigst totalt (384 532), godt utstyrt med frunk og luftfjaering, 1 eier. Trekkes for hoey km og kort gjenvaerende garanti."
+    "vurderingBegrunnelse": "Billigst totalt (384 532), godt utstyrt med frunk og luftfjæring, 1 eier. Trekkes for høy km og kort gjenværende garanti."
   }
 ]

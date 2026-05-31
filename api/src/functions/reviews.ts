@@ -38,7 +38,7 @@ app.http('review', {
     if (maal.protocol !== 'https:' || !TILLATTE_VERTER.test(maal.hostname)) {
       return {
         status: 400,
-        jsonBody: { error: 'Bare https-lenker til nybiltester.no, motor.no eller elbil.no stoettes.' }
+        jsonBody: { error: 'Bare https-lenker til nybiltester.no, motor.no eller elbil.no støttes.' }
       }
     }
     try {

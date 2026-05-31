@@ -101,7 +101,7 @@ app.http('finn', {
     }
     // SSRF-vern: tillat kun finn.no.
     if (maal.protocol !== 'https:' || !/(^|\.)finn\.no$/.test(maal.hostname)) {
-      return { status: 400, jsonBody: { error: 'Bare https-lenker til finn.no stoettes.' } }
+      return { status: 400, jsonBody: { error: 'Bare https-lenker til finn.no støttes.' } }
     }
 
     try {

@@ -2,6 +2,7 @@
   "$schema": "https://json.schemastore.org/staticwebapp.config.json",
   "trailingSlash": "auto",
   "auth": {
+    "rolesSource": "/api/GetRoles",
     "identityProviders": {
       "azureActiveDirectory": {
         "registration": {
@@ -13,20 +14,26 @@
     }
   },
   "routes": [
-    { "route": "/api/*", "allowedRoles": ["authenticated"] },
+    { "route": "/ingen-tilgang.html", "allowedRoles": ["anonymous", "authenticated"] },
+    { "route": "/api/GetRoles", "allowedRoles": ["anonymous", "authenticated"] },
+    { "route": "/api/*", "allowedRoles": ["godkjent"] },
     { "route": "/.auth/login/github", "statusCode": 404 },
     { "route": "/.auth/login/twitter", "statusCode": 404 },
     { "route": "/.auth/login/google", "statusCode": 404 },
-    { "route": "/*", "allowedRoles": ["authenticated"] }
+    { "route": "/*", "allowedRoles": ["godkjent"] }
   ],
   "responseOverrides": {
     "401": {
       "redirect": "/.auth/login/aad",
       "statusCode": 302
+    },
+    "403": {
+      "redirect": "/ingen-tilgang.html",
+      "statusCode": 302
     }
   },
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/assets/*", "/.auth/*", "*.{css,js,svg,png,ico,webp,jpg,json}"]
+    "exclude": ["/assets/*", "/.auth/*", "*.{css,js,svg,png,ico,webp,jpg,json,html}"]
   }
 }

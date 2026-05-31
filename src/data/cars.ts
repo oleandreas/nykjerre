@@ -8,6 +8,15 @@ export interface Rating {
   notat: string
 }
 
+export interface Anmeldelse {
+  kilde: string // 'elbil' | 'nybiltester' | 'motor'
+  tittel: string
+  score: number | null
+  maks: number | null
+  dom: string
+  lenke: string
+}
+
 export interface Car {
   id: string
   finnkode: string
@@ -38,4 +47,5 @@ export interface Car {
   addedByEmail: string
   addedByName: string
   ratings: Rating[]
+  anmeldelser: Anmeldelse[]
 }

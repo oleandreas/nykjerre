@@ -56,6 +56,11 @@ export function bilFraEntity(e: Record<string, any>): Record<string, any> {
   }
   for (const f of NUM_FELT) bil[f] = tall(e[f])
   for (const f of STR_FELT) bil[f] = tekst(e[f])
+  try {
+    bil.anmeldelser = e.reviewsJson ? JSON.parse(e.reviewsJson) : []
+  } catch {
+    bil.anmeldelser = []
+  }
   return bil
 }
 

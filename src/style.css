@@ -704,3 +704,69 @@ textarea {
   align-items: flex-end;
   flex-wrap: wrap;
 }
+
+/* Ekspertvurderinger */
+.eksperter {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.eksperter h3 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.ekspert-rad {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.ekspert-topp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ekspert-kilde {
+  font-weight: 700;
+}
+
+.ekspert-score {
+  background: var(--accent);
+  color: #04101f;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 7px;
+  padding: 2px 9px;
+}
+
+.ekspert-dom {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.ekspert-lim {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.ekspert-lim input {
+  flex: 1;
+}
+
+.ekspert-sok {
+  font-size: 13px;
+  white-space: nowrap;
+}

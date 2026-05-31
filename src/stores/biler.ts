@@ -1,5 +1,5 @@
 import { ref, computed } from 'vue'
-import type { Car, Rating } from '../data/cars'
+import type { Car, Rating, Anmeldelse } from '../data/cars'
 
 // Delt billiste fra backend (/api/cars). Alle endringer gaar via API-et slik at
 // baade du og Olga ser samme data, ratinger og hvem som la til hver bil.
@@ -78,6 +78,27 @@ export async function settRating(id: string, verdi: number, notat: string): Prom
     if (idx >= 0) bil.ratings[idx] = r
     else bil.ratings.push(r)
   }
+}
+
+// Lim inn en anmeldelses-lenke (nybiltester/motor/elbil) -> backend henter dom og lagrer paa bilen.
+export async function settAnmeldelse(id: string, url: string): Promise<Anmeldelse> {
+  const res = await fetch(`/api/cars/${encodeURIComponent(id)}/review`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ url })
+  })
+  if (!res.ok) throw new Error(await lesFeil(res))
+  const a: Anmeldelse = await res.json()
+  const bil = finnBil(id)
+  if (bil) {
+    bil.anmeldelser = (bil.anmeldelser || []).filter((x) => x.kilde !== a.kilde)
+    bil.anmeldelser.push(a)
+  }
+  return a
+}
+
+export function anmeldelseFor(c: Car, kilde: string): Anmeldelse | undefined {
+  return (c.anmeldelser || []).find((a) => a.kilde === kilde)
 }
 
 // Snitt av alle ratinger paa en bil (null hvis ingen har vurdert).

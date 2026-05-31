@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { finnBil, fjernBil, settRating, snittRating, ratingFor } from '../stores/biler'
+import { finnBil, fjernBil, settRating, snittRating, ratingFor, settAnmeldelse, anmeldelseFor } from '../stores/biler'
 import { vektetScore } from '../stores/vekting'
 import { auth } from '../stores/auth'
 import StarRating from '../components/StarRating.vue'
@@ -9,6 +9,68 @@ import StarRating from '../components/StarRating.vue'
 const props = defineProps<{ id: string }>()
 const router = useRouter()
 const car = computed(() => finnBil(props.id))
+
+// --- Ekspertvurderinger ---
+interface ElbilInfo {
+  funnet: boolean
+  tittel: string
+  sammendrag: string
+  lenke: string
+}
+const elbil = ref<ElbilInfo | null>(null)
+const lenker = ref<Record<string, string>>({ nybiltester: '', motor: '' })
+const henterDom = ref<Record<string, boolean>>({ nybiltester: false, motor: false })
+const domFeil = ref('')
+
+const kildeNavn: Record<string, string> = {
+  elbil: 'elbil.no',
+  nybiltester: 'nybiltester.no',
+  motor: 'motor.no'
+}
+
+watch(
+  car,
+  async (c) => {
+    elbil.value = null
+    if (!c) return
+    try {
+      const q = new URLSearchParams({ slug: c.id, merke: c.merke, modell: c.modell })
+      const res = await fetch('/api/elbil?' + q.toString())
+      if (res.ok) elbil.value = await res.json()
+    } catch {
+      /* elbil-oppslag valgfritt */
+    }
+  },
+  { immediate: true }
+)
+
+function sokeLenke(kilde: string): string {
+  const omrade = kilde === 'nybiltester' ? 'nybiltester.no' : 'motor.no'
+  const q = `site:${omrade} ${car.value?.merke || ''} ${car.value?.modell || ''} test`
+  return 'https://www.google.com/search?q=' + encodeURIComponent(q)
+}
+
+async function hentDom(kilde: string) {
+  if (!car.value) return
+  domFeil.value = ''
+  const url = (lenker.value[kilde] || '').trim()
+  if (!url) return
+  henterDom.value[kilde] = true
+  try {
+    await settAnmeldelse(car.value.id, url)
+    lenker.value[kilde] = ''
+  } catch (e) {
+    domFeil.value = (e as Error).message
+  } finally {
+    henterDom.value[kilde] = false
+  }
+}
+
+function scoreTekst(kilde: string): string {
+  const a = car.value ? anmeldelseFor(car.value, kilde) : undefined
+  if (!a || a.score == null) return ''
+  return a.maks ? `${a.score}/${a.maks}` : String(a.score)
+}
 
 const kr = (n: number) => n.toLocaleString('no-NO') + ' kr'
 
@@ -96,6 +158,39 @@ function garantiTekst(mnd: number, kmGr: number): string {
           <span v-if="r.notat" class="vurdering-notat">«{{ r.notat }}»</span>
         </div>
         <p v-if="car.ratings.length === 0" class="score-label">Ingen har vurdert denne enda.</p>
+      </div>
+
+      <div class="eksperter">
+        <h3>Ekspertvurderinger</h3>
+        <div v-if="elbil && elbil.funnet" class="ekspert-rad">
+          <div class="ekspert-topp">
+            <span class="ekspert-kilde">elbil.no</span>
+            <a :href="elbil.lenke" target="_blank" rel="noopener">Les på elbil.no ↗</a>
+          </div>
+          <p class="ekspert-dom">{{ elbil.sammendrag }}</p>
+        </div>
+
+        <div v-for="k in ['nybiltester', 'motor']" :key="k" class="ekspert-rad">
+          <div class="ekspert-topp">
+            <span class="ekspert-kilde">{{ kildeNavn[k] }}</span>
+            <span v-if="scoreTekst(k)" class="ekspert-score">{{ scoreTekst(k) }}</span>
+            <a v-if="anmeldelseFor(car, k)" :href="anmeldelseFor(car, k)!.lenke" target="_blank" rel="noopener">Anmeldelse ↗</a>
+          </div>
+          <p v-if="anmeldelseFor(car, k)?.dom" class="ekspert-dom">{{ anmeldelseFor(car, k)!.dom }}</p>
+          <div class="ekspert-lim">
+            <input
+              v-model="lenker[k]"
+              type="text"
+              :placeholder="'Lim inn ' + kildeNavn[k] + '-lenke'"
+              @keydown.enter.prevent="hentDom(k)"
+            />
+            <button type="button" class="btn secondary" style="max-width: 120px" :disabled="henterDom[k]" @click="hentDom(k)">
+              {{ henterDom[k] ? 'Henter…' : 'Hent dom' }}
+            </button>
+            <a class="ekspert-sok" :href="sokeLenke(k)" target="_blank" rel="noopener">Søk</a>
+          </div>
+        </div>
+        <p v-if="domFeil" class="form-error">{{ domFeil }}</p>
       </div>
 
       <div class="min-vurdering">

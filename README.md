@@ -2,29 +2,44 @@
 
 Oversikt og vurdering av aktuelle elbiler fra en FINN-favorittliste. Filtrer paa merke og modell, sorter, og se en subjektiv vurdering fra 1-10 stjerner per bil (10 = beste kjop).
 
-Bygget med Vue 3 + TypeScript + Vue Router (Vite).
+Bygget med Vue 3 + TypeScript + Vue Router (Vite), hostet paa **Azure Static Web Apps** med en Azure Functions-backend (`api/`) og Microsoft-innlogging via SWA EasyAuth.
 
 ## Funksjoner
 
-- Filtrering paa merke og modell (modell-listen oppdateres etter valgt merke)
-- Sortering paa beste kjop, lavest pris og lengst rekkevidde
-- Detaljside per bil med multimedia, kjoreassistanse, setemuligheter, hengervekt, bagasjerom (inkl. frunk og seter nedfelt), rekkevidde, ladehastighet og gjenvaerende garanti (tid + km)
-- Stjernevurdering 1-10 med kort begrunnelse
-- Direkte lenke til FINN-annonsen
+- Microsoft-innlogging (Entra ID) via Azure SWA
+- Legg til biler ved aa lime inn en **FINN-lenke** (backend henter og parser annonsen), eller fyll inn manuelt
+- Rediger og fjern biler; tilpasningene lagres lokalt i nettleseren
+- Egen **vekting-side**: bestem hva som teller mest, og se rangeringen oppdateres live
+- Filtrering paa merke/modell og sortering paa vektet score eller hvert enkelt kriterium
+- Detaljside per bil med full spesifikasjon og stjernevurdering 1-10
 
-## Komme i gang
+## Struktur
+
+- `src/`, `index.html`, `vite.config.ts` - Vue-frontend (app_location `.`)
+- `api/` - Azure Functions (Node/TypeScript). `GET /api/finn?url=` henter og parser en FINN-annonse
+- `public/staticwebapp.config.json` - SWA-ruting og Entra ID-auth
+
+## Komme i gang (lokalt)
+
+Frontend alene:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Bygg for produksjon:
+Med backend (FINN-henting) - krever Azure Functions Core Tools (`func`):
 
 ```bash
-npm run build
-npm run preview
+# i ett vindu: start API-et
+cd api && npm install && npm run build && func start --port 7071
+# i et annet: start frontend (proxer /api til func)
+npm run dev
 ```
+
+Eller hele SWA-stacken med Static Web Apps CLI: `swa start`.
+
+Bygg for produksjon: `npm run build` (frontend) og `cd api && npm run build` (API).
 
 ## Data og kilder
 

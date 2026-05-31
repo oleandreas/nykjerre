@@ -9,6 +9,11 @@ dist-ssr
 *.local
 *.tsbuildinfo
 
+# Azure Functions
+local.settings.json
+api/bin
+api/obj
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

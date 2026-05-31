@@ -51,6 +51,41 @@ a:hover {
   letter-spacing: -0.5px;
 }
 
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.bruker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.bruker-navn {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.finn-hent {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.finn-hent input {
+  flex: 1;
+}
+
+.finn-status {
+  color: var(--accent-2);
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+
 .app-header p {
   margin: 0;
   color: var(--muted);

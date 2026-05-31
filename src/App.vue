@@ -1,11 +1,24 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { RouterView, RouterLink } from 'vue-router'
+import { auth, lastBruker, loggInn, loggUt } from './stores/auth'
+
+onMounted(lastBruker)
 </script>
 
 <template>
   <header class="app-header">
     <div class="container">
-      <h1>⚡ Ny kjerre – elbil-oversikt</h1>
+      <div class="header-top">
+        <h1>⚡ Ny kjerre – elbil-oversikt</h1>
+        <div class="bruker" v-if="auth.lastet">
+          <template v-if="auth.innlogget">
+            <span class="bruker-navn" :title="'Innlogget med ' + auth.identitetsleverandor">👤 {{ auth.navn }}</span>
+            <button class="nav-link" @click="loggUt">Logg ut</button>
+          </template>
+          <button v-else class="nav-link" @click="loggInn">Logg inn med Microsoft</button>
+        </div>
+      </div>
       <p>Aktuelle kandidater fra FINN-favorittene. Filtrer på merke og modell, og se vurderingen (1–10⭐, der 10 = beste kjop).</p>
       <nav class="app-nav">
         <RouterLink :to="{ name: 'list' }" class="nav-link">Oversikt</RouterLink>

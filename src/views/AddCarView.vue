@@ -11,6 +11,41 @@ const feil = ref('')
 const eksisterende = props.id ? finnBil(props.id) : undefined
 const erRedigering = computed(() => !!eksisterende)
 
+// Hent fra FINN-lenke (via /api/finn-backend)
+const finnLenke = ref('')
+const henter = ref(false)
+const hentStatus = ref('')
+const hentFeil = ref('')
+
+async function hentFraFinn() {
+  hentFeil.value = ''
+  hentStatus.value = ''
+  const lenke = finnLenke.value.trim()
+  if (!lenke) return
+  henter.value = true
+  try {
+    const res = await fetch('/api/finn?url=' + encodeURIComponent(lenke))
+    const data = await res.json()
+    if (!res.ok) throw new Error(data?.error || `Henting feilet (${res.status})`)
+    if (data.merke) s.merke = data.merke
+    if (data.modell) s.modell = data.modell
+    if (data.modellaar) s.modellaar = data.modellaar
+    if (data.km) s.km = data.km
+    if (data.pris) s.pris = data.pris
+    if (data.effektHk) s.effektHk = data.effektHk
+    if (data.batteriKwh) s.batteriKwh = data.batteriKwh
+    if (data.rekkeviddeWltpKm) s.rekkeviddeWltpKm = data.rekkeviddeWltpKm
+    if (data.hjuldrift) s.hjuldrift = data.hjuldrift
+    if (data.finnkode) s.finnkode = data.finnkode
+    if (data.finnUrl) s.finnUrl = data.finnUrl
+    hentStatus.value = `Hentet ${data.merke} ${data.modell}. Fyll inn variant, lading, garanti og vurdering, og lagre.`
+  } catch (e) {
+    hentFeil.value = (e as Error).message
+  } finally {
+    henter.value = false
+  }
+}
+
 // Standardverdier. 0 paa tallfelt og tom streng tolkes som "ukjent" i visningen.
 const s = reactive({
   merke: eksisterende?.merke ?? '',
@@ -100,6 +135,24 @@ function lagre() {
     </div>
 
     <form class="bil-form" @submit.prevent="lagre">
+      <fieldset>
+        <legend>Hent fra FINN-lenke</legend>
+        <div class="finn-hent">
+          <input
+            v-model="finnLenke"
+            type="text"
+            placeholder="Lim inn lenke til FINN-annonsen (https://www.finn.no/mobility/item/...)"
+            @keydown.enter.prevent="hentFraFinn"
+          />
+          <button type="button" class="btn" style="max-width: 130px" :disabled="henter" @click="hentFraFinn">
+            {{ henter ? 'Henter…' : 'Hent' }}
+          </button>
+        </div>
+        <p v-if="hentStatus" class="finn-status">{{ hentStatus }}</p>
+        <p v-if="hentFeil" class="form-error">{{ hentFeil }}</p>
+        <div class="slider-help">Henter merke, modell, år, km, pris, effekt, batteri og rekkevidde automatisk.</div>
+      </fieldset>
+
       <fieldset>
         <legend>Grunnleggende</legend>
         <div class="form-grid">

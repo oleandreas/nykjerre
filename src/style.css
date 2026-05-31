@@ -608,3 +608,13 @@ textarea {
   font-size: 14px;
   margin: 0;
 }
+
+.import-melding {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  margin: 0 0 18px;
+}

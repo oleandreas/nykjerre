@@ -98,8 +98,9 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
     </div>
 
     <div class="detail-actions">
+      <RouterLink class="btn" :to="{ name: 'edit', params: { id: car.id } }" style="max-width: 180px; text-align: center">✏️ Rediger</RouterLink>
       <a v-if="car.finnUrl" class="btn secondary" :href="car.finnUrl" target="_blank" rel="noopener">Se annonsen på FINN ↗</a>
-      <button class="btn-remove wide" @click="fjern">✕ Fjern bilen fra lista</button>
+      <button class="btn-remove" @click="fjern">✕ Fjern bilen fra lista</button>
     </div>
 
     <p class="note">

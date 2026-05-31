@@ -1,41 +1,45 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { reactive, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Car } from '../data/cars'
-import { leggTilBil, lagId } from '../stores/biler'
+import { leggTilBil, oppdaterBil, lagId, finnBil } from '../stores/biler'
 
+const props = defineProps<{ id?: string }>()
 const router = useRouter()
 const feil = ref('')
 
+const eksisterende = props.id ? finnBil(props.id) : undefined
+const erRedigering = computed(() => !!eksisterende)
+
 // Standardverdier. 0 paa tallfelt og tom streng tolkes som "ukjent" i visningen.
 const s = reactive({
-  merke: '',
-  modell: '',
-  variant: '',
-  modellaar: 2025,
-  km: 0,
-  pris: 0,
-  effektHk: 0,
-  batteriKwh: 0,
-  rekkeviddeWltpKm: 0,
-  ladehastighetKw: 0,
-  ladetid10til80Min: 0,
-  hengervektKg: 0,
-  bagasjeromL: 0,
-  frunkL: 0,
-  bagasjeromSeterNedL: 0,
-  seter: 5,
-  hjuldrift: 'Firehjulsdrift',
-  multimedia: '',
-  kjoreassistanse: '',
-  setemuligheter: '',
-  garantiMnd: 0,
-  garantiKm: 0,
-  garantiNotat: '',
-  finnkode: '',
-  finnUrl: '',
-  vurdering: 5,
-  vurderingBegrunnelse: ''
+  merke: eksisterende?.merke ?? '',
+  modell: eksisterende?.modell ?? '',
+  variant: eksisterende?.variant ?? '',
+  modellaar: eksisterende?.modellaar ?? 2025,
+  km: eksisterende?.km ?? 0,
+  pris: eksisterende?.pris ?? 0,
+  effektHk: eksisterende?.effektHk ?? 0,
+  batteriKwh: eksisterende?.batteriKwh ?? 0,
+  rekkeviddeWltpKm: eksisterende?.rekkeviddeWltpKm ?? 0,
+  ladehastighetKw: eksisterende?.ladehastighetKw ?? 0,
+  ladetid10til80Min: eksisterende?.ladetid10til80Min ?? 0,
+  hengervektKg: eksisterende?.hengervektKg ?? 0,
+  bagasjeromL: eksisterende?.bagasjeromL ?? 0,
+  frunkL: eksisterende?.frunkL ?? 0,
+  bagasjeromSeterNedL: eksisterende?.bagasjeromSeterNedL ?? 0,
+  seter: eksisterende?.seter ?? 5,
+  hjuldrift: eksisterende?.hjuldrift ?? 'Firehjulsdrift',
+  multimedia: eksisterende?.multimedia ?? '',
+  kjoreassistanse: eksisterende?.kjoreassistanse ?? '',
+  setemuligheter: eksisterende?.setemuligheter ?? '',
+  garantiMnd: eksisterende?.garantiMnd ?? 0,
+  garantiKm: eksisterende?.garantiKm ?? 0,
+  garantiNotat: eksisterende?.garantiNotat ?? '',
+  finnkode: eksisterende?.finnkode ?? '',
+  finnUrl: eksisterende?.finnUrl ?? '',
+  vurdering: eksisterende?.vurdering ?? 5,
+  vurderingBegrunnelse: eksisterende?.vurderingBegrunnelse ?? ''
 })
 
 function lagre() {
@@ -44,7 +48,7 @@ function lagre() {
     return
   }
   const finnkode = s.finnkode.trim()
-  const id = lagId(s.merke.trim(), s.modell.trim(), s.modellaar)
+  const id = eksisterende ? eksisterende.id : lagId(s.merke.trim(), s.modell.trim(), s.modellaar)
   const bil: Car = {
     id,
     finnkode,
@@ -75,7 +79,11 @@ function lagre() {
     vurdering: Math.min(10, Math.max(1, s.vurdering)),
     vurderingBegrunnelse: s.vurderingBegrunnelse.trim()
   }
-  leggTilBil(bil)
+  if (erRedigering.value) {
+    oppdaterBil(bil)
+  } else {
+    leggTilBil(bil)
+  }
   router.push({ name: 'detail', params: { id } })
 }
 </script>
@@ -84,8 +92,12 @@ function lagre() {
   <RouterLink class="back-link" :to="{ name: 'list' }">← Tilbake til oversikten</RouterLink>
 
   <div class="detail">
-    <h1>➕ Ny bil</h1>
-    <div class="sub">Legg til en egen bil. Den lagres lokalt i nettleseren og blir med i vekting og rangering.</div>
+    <h1>{{ erRedigering ? '✏️ Rediger bil' : '➕ Ny bil' }}</h1>
+    <div class="sub">
+      {{ erRedigering
+        ? 'Endre opplysningene under. Endringen lagres lokalt i nettleseren.'
+        : 'Legg til en egen bil. Den lagres lokalt i nettleseren og blir med i vekting og rangering.' }}
+    </div>
 
     <form class="bil-form" @submit.prevent="lagre">
       <fieldset>
@@ -167,7 +179,7 @@ function lagre() {
       <p v-if="feil" class="form-error">{{ feil }}</p>
 
       <div class="detail-actions">
-        <button type="submit" class="btn" style="max-width: 220px">Lagre bil</button>
+        <button type="submit" class="btn" style="max-width: 220px">{{ erRedigering ? 'Lagre endringer' : 'Lagre bil' }}</button>
         <RouterLink class="btn secondary" :to="{ name: 'list' }" style="max-width: 160px; text-align: center">Avbryt</RouterLink>
       </div>
     </form>

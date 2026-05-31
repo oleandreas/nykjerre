@@ -15,6 +15,6 @@ import { RouterView, RouterLink } from 'vue-router'
     </div>
   </header>
   <main class="container">
-    <RouterView />
+    <RouterView :key="$route.fullPath" />
   </main>
 </template>

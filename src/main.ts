@@ -13,6 +13,7 @@ const router = createRouter({
     { path: '/', name: 'list', component: ListView },
     { path: '/vekting', name: 'settings', component: SettingsView },
     { path: '/ny-bil', name: 'add', component: AddCarView },
+    { path: '/rediger/:id', name: 'edit', component: AddCarView, props: true },
     { path: '/bil/:id', name: 'detail', component: DetailView, props: true }
   ],
   scrollBehavior() {

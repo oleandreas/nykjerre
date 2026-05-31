@@ -6,7 +6,8 @@ import {
   modellerForMerke,
   fjernBil,
   gjenopprettStandard,
-  antallFjernet
+  antallFjernet,
+  importerBiler
 } from '../stores/biler'
 import { vektetScore, kriterier } from '../stores/vekting'
 import StarRating from '../components/StarRating.vue'
@@ -16,11 +17,44 @@ const valgtModell = ref('')
 // 'vektet' | 'vurdering' | en kriterium-noekkel (pris, rekkevidde, ...)
 const sortering = ref<string>('vektet')
 
+const filInput = ref<HTMLInputElement | null>(null)
+const importMelding = ref('')
+
 const tilgjengeligeModeller = computed(() => modellerForMerke(valgtMerke.value))
 
 function nullstill() {
   valgtMerke.value = ''
   valgtModell.value = ''
+}
+
+function eksporter() {
+  const data = JSON.stringify(biler.value, null, 2)
+  const blob = new Blob([data], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'nykjerre-biler.json'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+function importer(e: Event) {
+  const fil = (e.target as HTMLInputElement).files?.[0]
+  ;(e.target as HTMLInputElement).value = '' // tillat ny import av samme fil
+  if (!fil) return
+  const leser = new FileReader()
+  leser.onload = () => {
+    try {
+      const antall = importerBiler(JSON.parse(String(leser.result)))
+      importMelding.value = `Importerte ${antall} biler.`
+    } catch (err) {
+      importMelding.value = 'Import feilet: ' + (err as Error).message
+    }
+  }
+  leser.onerror = () => {
+    importMelding.value = 'Kunne ikke lese filen.'
+  }
+  leser.readAsText(fil)
 }
 
 function onMerkeEndret() {
@@ -84,11 +118,16 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
     <button class="reset" @click="nullstill">Nullstill</button>
     <RouterLink :to="{ name: 'add' }" class="reset" style="text-decoration: none">➕ Ny bil</RouterLink>
     <RouterLink :to="{ name: 'settings' }" class="reset" style="text-decoration: none">⚖️ Tilpass vekting</RouterLink>
+    <button class="reset" title="Last ned billista som JSON" @click="eksporter">⬇️ Eksporter</button>
+    <button class="reset" title="Erstatt billista fra en JSON-fil" @click="filInput?.click()">⬆️ Importer</button>
+    <input ref="filInput" type="file" accept="application/json,.json" hidden @change="importer" />
     <button v-if="antallFjernet > 0" class="reset" @click="gjenopprettStandard">
       ↺ Gjenopprett {{ antallFjernet }} fjernet
     </button>
     <span class="result-count">{{ filtrerte.length }} biler</span>
   </section>
+
+  <p v-if="importMelding" class="import-melding">{{ importMelding }}</p>
 
   <section class="grid">
     <article v-for="car in filtrerte" :key="car.id" class="card">

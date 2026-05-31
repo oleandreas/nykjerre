@@ -1,25 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/staticwebapp.config.json",
   "trailingSlash": "auto",
-  "auth": {
-    "rolesSource": "/api/GetRoles",
-    "identityProviders": {
-      "azureActiveDirectory": {
-        "registration": {
-          "openIdIssuer": "https://login.microsoftonline.com/common/v2.0",
-          "clientIdSettingName": "AAD_CLIENT_ID",
-          "clientSecretSettingName": "AAD_CLIENT_SECRET"
-        }
-      }
-    }
-  },
   "routes": [
     { "route": "/ingen-tilgang.html", "allowedRoles": ["anonymous", "authenticated"] },
-    { "route": "/api/GetRoles", "allowedRoles": ["anonymous", "authenticated"] },
-    { "route": "/api/*", "allowedRoles": ["godkjent"] },
     { "route": "/.auth/login/github", "statusCode": 404 },
-    { "route": "/.auth/login/twitter", "statusCode": 404 },
-    { "route": "/.auth/login/google", "statusCode": 404 },
+    { "route": "/api/*", "allowedRoles": ["godkjent"] },
     { "route": "/*", "allowedRoles": ["godkjent"] }
   ],
   "responseOverrides": {

@@ -45,9 +45,10 @@ watch(
 )
 
 function sokeLenke(kilde: string): string {
-  const omrade = kilde === 'nybiltester' ? 'nybiltester.no' : 'motor.no'
-  const q = `site:${omrade} ${car.value?.merke || ''} ${car.value?.modell || ''} test`
-  return 'https://www.google.com/search?q=' + encodeURIComponent(q)
+  // Bruk sidenes egne soek (begge stoetter ?s=<soeketekst>).
+  const domene = kilde === 'nybiltester' ? 'www.nybiltester.no' : 'www.motor.no'
+  const q = `${car.value?.merke || ''} ${car.value?.modell || ''}`.trim()
+  return `https://${domene}/?s=${encodeURIComponent(q)}`
 }
 
 async function hentDom(kilde: string) {

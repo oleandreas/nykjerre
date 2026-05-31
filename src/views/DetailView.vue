@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { cars } from '../data/cars'
+import { vektetScore } from '../stores/vekting'
 import StarRating from '../components/StarRating.vue'
 
 const props = defineProps<{ id: string }>()
@@ -31,10 +32,16 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
 
     <div class="assessment">
       <div class="rating">
-        <strong>Vurdering:</strong>
+        <span class="score-pill">{{ vektetScore(car).toFixed(1) }}<span class="score-pill-max">/10</span></span>
+        <span class="score-label">din vekting</span>
+        <strong style="margin-left: 8px">Redaksjonell vurdering:</strong>
         <StarRating :value="car.vurdering" />
       </div>
       <p style="margin-top: 10px">{{ car.vurderingBegrunnelse }}</p>
+      <p style="margin-top: 6px; font-size: 13px; color: var(--muted)">
+        Totalscoren over er basert paa
+        <RouterLink :to="{ name: 'settings' }">vektingen din</RouterLink>.
+      </p>
     </div>
 
     <div class="detail-grid">

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { cars, merker, modellerForMerke } from '../data/cars'
+import { vektetScore } from '../stores/vekting'
 import StarRating from '../components/StarRating.vue'
 
 const valgtMerke = ref('')
 const valgtModell = ref('')
-const sortering = ref<'vurdering' | 'pris' | 'rekkevidde'>('vurdering')
+const sortering = ref<'vektet' | 'vurdering' | 'pris' | 'rekkevidde'>('vektet')
 
 const tilgjengeligeModeller = computed(() => modellerForMerke(valgtMerke.value))
 
@@ -30,7 +31,8 @@ const filtrerte = computed(() => {
   liste = [...liste].sort((a, b) => {
     if (sortering.value === 'pris') return a.pris - b.pris
     if (sortering.value === 'rekkevidde') return b.rekkeviddeWltpKm - a.rekkeviddeWltpKm
-    return b.vurdering - a.vurdering
+    if (sortering.value === 'vurdering') return b.vurdering - a.vurdering
+    return vektetScore(b) - vektetScore(a)
   })
   return liste
 })
@@ -63,12 +65,14 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
     <div class="filter-field">
       <label for="sort">Sorter etter</label>
       <select id="sort" v-model="sortering">
-        <option value="vurdering">Beste kjop</option>
+        <option value="vektet">Beste kjop (din vekting)</option>
+        <option value="vurdering">Redaksjonell vurdering</option>
         <option value="pris">Lavest pris</option>
         <option value="rekkevidde">Lengst rekkevidde</option>
       </select>
     </div>
     <button class="reset" @click="nullstill">Nullstill</button>
+    <RouterLink :to="{ name: 'settings' }" class="reset" style="text-decoration: none">⚖️ Tilpass vekting</RouterLink>
     <span class="result-count">{{ filtrerte.length }} biler</span>
   </section>
 
@@ -83,6 +87,10 @@ function garantiTekst(mnd: number | null, kmGr: number | null): string {
       </div>
 
       <div class="rating">
+        <span class="score-pill" :title="'Vektet totalscore basert paa din vekting'">
+          {{ vektetScore(car).toFixed(1) }}<span class="score-pill-max">/10</span>
+        </span>
+        <span class="score-label">din vekting</span>
         <StarRating :value="car.vurdering" />
       </div>
 

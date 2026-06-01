@@ -6,6 +6,7 @@ const CONN =
 
 export const CARS_TABLE = 'Cars'
 export const RATINGS_TABLE = 'Ratings'
+export const WEIGHTS_TABLE = 'Weights'
 
 const OLE = { epost: 'ole.andreas.myhre.olsen@vitecsoftware.com', navn: 'Ole Andreas' }
 
@@ -24,6 +25,9 @@ export function carsClient(): TableClient {
 }
 export function ratingsClient(): TableClient {
   return TableClient.fromConnectionString(CONN, RATINGS_TABLE)
+}
+export function weightsClient(): TableClient {
+  return TableClient.fromConnectionString(CONN, WEIGHTS_TABLE)
 }
 
 const tall = (v: unknown): number => {

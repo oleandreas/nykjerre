@@ -57,9 +57,29 @@ function lastInn(): Vekter {
   return { ...standardVekter }
 }
 
-// Delt, reaktiv vekt-tilstand. Alle komponenter som leser denne oppdateres
-// automatisk naar verdiene endres, og endringene lagres i localStorage.
+// Reaktiv vekt-tilstand per bruker. Initieres raskt fra localStorage (cache),
+// og synkroniseres med backend (/api/weights) slik at vektingen lagres for
+// brukeren og foelger deg paa tvers av enheter.
 export const vekter = reactive<Vekter>(lastInn())
+
+let lasterFraBackend = false
+let lagreTimer: ReturnType<typeof setTimeout> | undefined
+
+// Hentes ved oppstart (etter innlogging) - backend vinner over localStorage.
+export async function lastVekter(): Promise<void> {
+  try {
+    const res = await fetch('/api/weights')
+    if (!res.ok) return
+    const d = await res.json()
+    if (d.vekter && typeof d.vekter === 'object') {
+      lasterFraBackend = true
+      Object.assign(vekter, standardVekter, d.vekter)
+      lasterFraBackend = false
+    }
+  } catch {
+    /* offline / ikke innlogget - behold localStorage-verdiene */
+  }
+}
 
 watch(
   vekter,
@@ -69,6 +89,17 @@ watch(
     } catch {
       /* lagring kan feile i privat modus e.l. - ignorer */
     }
+    if (lasterFraBackend) return // ikke skriv tilbake det vi nettopp lastet
+    clearTimeout(lagreTimer)
+    lagreTimer = setTimeout(() => {
+      fetch('/api/weights', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ vekter: { ...val } })
+      }).catch(() => {
+        /* lagres uansett lokalt; backend kan feile midlertidig */
+      })
+    }, 600)
   },
   { deep: true }
 )

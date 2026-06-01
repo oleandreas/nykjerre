@@ -50,7 +50,7 @@ const erEndret = computed(() =>
       <p class="note">
         Hver vekt går fra 0 (ignoreres) til 10 (teller mest). Totalscoren er et vektet snitt der hver
         egenskap normaliseres mot de andre bilene i utvalget, slik at 10 tilsvarer det beste og 0 det
-        svakeste på den egenskapen. Vektingen er din egen og lagres lokalt i nettleseren.
+        svakeste på den egenskapen. Vektingen er din egen og lagres for brukeren din (følger deg på tvers av enheter).
       </p>
     </section>
 

@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { finnBil, fjernBil, settRating, snittRating, ratingFor, settAnmeldelse, anmeldelseFor } from '../stores/biler'
 import { vektetScore, sterkeSvake } from '../stores/vekting'
 import { auth } from '../stores/auth'
-import { minFarge, settFarge } from '../stores/profil'
+import { minFarge } from '../stores/profil'
 import StarRating from '../components/StarRating.vue'
 
 const KATEGORIER = [
@@ -229,13 +229,7 @@ function garantiTekst(mnd: number, kmGr: number): string {
       </div>
 
       <div class="min-vurdering">
-        <div class="min-vurdering-topp">
-          <h3>Din vurdering</h3>
-          <label class="farge-velg">
-            Stjernefarge
-            <input type="color" :value="minFarge" @change="settFarge(($event.target as HTMLInputElement).value)" />
-          </label>
-        </div>
+        <h3>Din vurdering</h3>
         <div class="kat-grid">
           <label v-for="k in KATEGORIER" :key="k.key" class="form-field">
             {{ k.label }} (1–10)

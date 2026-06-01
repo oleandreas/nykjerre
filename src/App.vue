@@ -4,7 +4,7 @@ import { RouterView, RouterLink } from 'vue-router'
 import { auth, lastBruker, loggInn, loggUt } from './stores/auth'
 import { lastBiler } from './stores/biler'
 import { lastVekter } from './stores/vekting'
-import { lastProfil } from './stores/profil'
+import { lastProfil, minFarge, settFarge } from './stores/profil'
 
 onMounted(() => {
   lastBruker()
@@ -22,6 +22,10 @@ onMounted(() => {
         <div class="bruker" v-if="auth.lastet">
           <template v-if="auth.innlogget">
             <span class="bruker-navn" :title="'Innlogget med ' + auth.identitetsleverandor">👤 {{ auth.navn }}</span>
+            <label class="farge-velg" title="Din stjernefarge">
+              <span class="farge-stjerne" :style="{ color: minFarge }">★</span>
+              <input type="color" :value="minFarge" @change="settFarge(($event.target as HTMLInputElement).value)" />
+            </label>
             <button class="nav-link" @click="loggUt">Logg ut</button>
           </template>
           <button v-else class="nav-link" @click="loggInn">Logg inn med Microsoft</button>

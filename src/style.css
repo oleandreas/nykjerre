@@ -780,6 +780,11 @@ textarea {
   color: var(--muted);
 }
 
+.farge-stjerne {
+  font-size: 16px;
+  line-height: 1;
+}
+
 .farge-velg input[type='color'] {
   width: 34px;
   height: 26px;

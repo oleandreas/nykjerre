@@ -34,15 +34,17 @@ export const kriterier: Kriterium[] = [
   { key: 'hengervekt', label: 'Hoey hengervekt', hjelp: 'Maks tillatt tilhengervekt', get: (c) => c.hengervektKg, hoyereErBedre: true }
 ]
 
+// Startvekting tilpasset Ole Andreas: mindre vekt paa kilometerstand og
+// gjenvaerende garanti, mer paa effekt, rekkevidde, plass og lading.
 export const standardVekter: Vekter = {
-  pris: 7,
-  rekkevidde: 6,
-  garanti: 6,
-  km: 5,
-  effekt: 3,
-  ladehastighet: 4,
-  bagasjerom: 4,
-  hengervekt: 2
+  pris: 5,
+  rekkevidde: 8,
+  garanti: 3,
+  km: 3,
+  effekt: 7,
+  ladehastighet: 6,
+  bagasjerom: 6,
+  hengervekt: 3
 }
 
 const STORAGE_KEY = 'nykjerre-vekter'
@@ -127,6 +129,25 @@ function normalisert(c: Car, k: Kriterium): number {
   if (max === min) return 1
   const v = (k.get(c) - min) / (max - min)
   return k.hoyereErBedre ? v : 1 - v
+}
+
+// Sterke og svake sider for en bil GITT gjeldende vekting. Leser den reaktive
+// vekt-tilstanden, saa den oppdateres automatisk naar vektingen endres.
+export function sterkeSvake(c: Car): { sterke: string[]; svake: string[] } {
+  const med = kriterier
+    .filter((k) => (vekter[k.key] ?? 0) > 0)
+    .map((k) => ({ label: k.label, n: normalisert(c, k) }))
+  const sterke = med
+    .filter((x) => x.n >= 0.6)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 3)
+    .map((x) => x.label)
+  const svake = med
+    .filter((x) => x.n <= 0.4)
+    .sort((a, b) => a.n - b.n)
+    .slice(0, 3)
+    .map((x) => x.label)
+  return { sterke, svake }
 }
 
 // Vektet totalscore 0-10. Vektet snitt av normaliserte kriterier.

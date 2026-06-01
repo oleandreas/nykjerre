@@ -2,13 +2,16 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { finnBil, fjernBil, settRating, snittRating, ratingFor, settAnmeldelse, anmeldelseFor } from '../stores/biler'
-import { vektetScore } from '../stores/vekting'
+import { vektetScore, sterkeSvake } from '../stores/vekting'
 import { auth } from '../stores/auth'
 import StarRating from '../components/StarRating.vue'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
 const car = computed(() => finnBil(props.id))
+
+// Sterke/svake sider etter gjeldende vekting - oppdateres naar vektingen endres.
+const vurd = computed(() => (car.value ? sterkeSvake(car.value) : { sterke: [], svake: [] }))
 
 // --- Ekspertvurderinger ---
 interface ElbilInfo {
@@ -151,6 +154,11 @@ function garantiTekst(mnd: number, kmGr: number): string {
         Lagt til av {{ car.addedByName || 'ukjent' }}. Den vektede scoren er basert på
         <RouterLink :to="{ name: 'settings' }">vektingen din</RouterLink>.
       </p>
+      <div class="vurd-auto">
+        <span v-if="vurd.sterke.length"><strong>Sterk på:</strong> {{ vurd.sterke.join(', ') }}</span>
+        <span v-if="vurd.svake.length"><strong>Svak på:</strong> {{ vurd.svake.join(', ') }}</span>
+        <span class="vurd-hint">— etter vektingen din, oppdateres når du endrer den</span>
+      </div>
 
       <div class="vurderinger">
         <div v-for="r in car.ratings" :key="r.epost" class="vurdering-rad">

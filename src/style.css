@@ -737,6 +737,20 @@ textarea {
   flex-wrap: wrap;
 }
 
+/* Automatisk vurdering (sterk/svak etter vekting) */
+.vurd-auto {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 14px;
+}
+
+.vurd-auto .vurd-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 /* Ekspertvurderinger */
 .eksperter {
   margin-top: 18px;

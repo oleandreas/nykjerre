@@ -4,11 +4,13 @@ import { RouterView, RouterLink } from 'vue-router'
 import { auth, lastBruker, loggInn, loggUt } from './stores/auth'
 import { lastBiler } from './stores/biler'
 import { lastVekter } from './stores/vekting'
+import { lastProfil } from './stores/profil'
 
 onMounted(() => {
   lastBruker()
   lastBiler()
   lastVekter()
+  lastProfil()
 })
 </script>
 

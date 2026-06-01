@@ -4,7 +4,20 @@
 export interface Rating {
   epost: string
   navn: string
-  verdi: number // 1-10
+  notat: string
+  farge: string
+  interior: number
+  multimedia: number
+  eksterior: number
+  kjoreopplevelse: number
+  samlet: number // snitt av kategoriene
+}
+
+export interface Kategorier {
+  interior: number
+  multimedia: number
+  eksterior: number
+  kjoreopplevelse: number
   notat: string
 }
 

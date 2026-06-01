@@ -4,6 +4,7 @@ import { hentAnmeldelse } from '../shared/reviews.js'
 import {
   carsClient,
   ratingsClient,
+  profilesClient,
   sikreKlar,
   entityFraBil,
   bilFraEntity
@@ -11,23 +12,57 @@ import {
 
 const TILLATTE_VERTER = /(^|\.)(nybiltester\.no|motor\.no|elbil\.no)$/
 
+// Kategorier brukerne vurderer hver bil paa.
+export const KATEGORIER = ['interior', 'multimedia', 'eksterior', 'kjoreopplevelse'] as const
+const STANDARDFARGE = '#ffc83d'
+
 interface RatingDto {
   epost: string
   navn: string
-  verdi: number
   notat: string
+  farge: string
+  interior: number
+  multimedia: number
+  eksterior: number
+  kjoreopplevelse: number
+  samlet: number // snitt av kategoriene som er satt
+}
+
+function samletAv(e: Record<string, any>): number {
+  const verdier = KATEGORIER.map((k) => Number(e[k]) || 0).filter((v) => v > 0)
+  if (!verdier.length) return 0
+  return Math.round((verdier.reduce((s, v) => s + v, 0) / verdier.length) * 10) / 10
+}
+
+async function farger(): Promise<Map<string, string>> {
+  const kart = new Map<string, string>()
+  try {
+    for await (const e of profilesClient().listEntities<Record<string, any>>()) {
+      if (e.farge) kart.set(String(e.rowKey).toLowerCase(), String(e.farge))
+    }
+  } catch {
+    /* ingen profiler enda */
+  }
+  return kart
 }
 
 async function alleRatinger(): Promise<Map<string, RatingDto[]>> {
+  const fargeKart = await farger()
   const kart = new Map<string, RatingDto[]>()
   for await (const e of ratingsClient().listEntities<Record<string, any>>()) {
     const carId = String(e.partitionKey)
+    const epost = String(e.rowKey)
     const liste = kart.get(carId) || []
     liste.push({
-      epost: String(e.rowKey),
-      navn: String(e.navn || e.rowKey),
-      verdi: Number(e.verdi) || 0,
-      notat: String(e.notat || '')
+      epost,
+      navn: String(e.navn || epost),
+      notat: String(e.notat || ''),
+      farge: fargeKart.get(epost.toLowerCase()) || STANDARDFARGE,
+      interior: Number(e.interior) || 0,
+      multimedia: Number(e.multimedia) || 0,
+      eksterior: Number(e.eksterior) || 0,
+      kjoreopplevelse: Number(e.kjoreopplevelse) || 0,
+      samlet: samletAv(e)
     })
     kart.set(carId, liste)
   }
@@ -147,21 +182,34 @@ app.http('carRating', {
     if (!(await finnes(id))) return { status: 404, jsonBody: { error: 'Bilen finnes ikke.' } }
 
     const bruker = hentBruker(request)
-    const body = (await request.json().catch(() => ({}))) as { verdi?: number; notat?: string }
-    const verdi = Math.min(10, Math.max(1, Math.round(Number(body.verdi) || 0)))
-    if (!verdi) return { status: 400, jsonBody: { error: 'Ugyldig vurdering (1-10).' } }
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    const klem = (v: unknown) => {
+      const n = Math.round(Number(v) || 0)
+      return n > 0 ? Math.min(10, Math.max(1, n)) : 0
+    }
+    const kat = {
+      interior: klem(body.interior),
+      multimedia: klem(body.multimedia),
+      eksterior: klem(body.eksterior),
+      kjoreopplevelse: klem(body.kjoreopplevelse)
+    }
+    if (!Object.values(kat).some((v) => v > 0)) {
+      return { status: 400, jsonBody: { error: 'Sett minst én kategori (1-10).' } }
+    }
 
-    await ratingsClient().upsertEntity(
-      {
-        partitionKey: id,
-        rowKey: bruker.epost,
-        verdi,
-        notat: String(body.notat || ''),
-        navn: bruker.navn
-      },
-      'Replace'
-    )
-    return { jsonBody: { epost: bruker.epost, navn: bruker.navn, verdi, notat: String(body.notat || '') } }
+    const entity = {
+      partitionKey: id,
+      rowKey: bruker.epost,
+      navn: bruker.navn,
+      notat: String(body.notat || ''),
+      ...kat
+    }
+    await ratingsClient().upsertEntity(entity, 'Replace')
+    const verdier = Object.values(kat).filter((v) => v > 0)
+    const samlet = verdier.length
+      ? Math.round((verdier.reduce((s, v) => s + v, 0) / verdier.length) * 10) / 10
+      : 0
+    return { jsonBody: { epost: bruker.epost, navn: bruker.navn, notat: entity.notat, ...kat, samlet } }
   }
 })
 

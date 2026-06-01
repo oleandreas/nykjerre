@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { finnBil, fjernBil, settRating, snittRating, ratingFor, settAnmeldelse, anmeldelseFor } from '../stores/biler'
 import { vektetScore, sterkeSvake } from '../stores/vekting'
 import { auth } from '../stores/auth'
+import { minFarge, settFarge } from '../stores/profil'
 import StarRating from '../components/StarRating.vue'
+
+const KATEGORIER = [
+  { key: 'interior', label: 'Interiør' },
+  { key: 'multimedia', label: 'Multimedia' },
+  { key: 'eksterior', label: 'Eksteriør' },
+  { key: 'kjoreopplevelse', label: 'Kjøreopplevelse' }
+] as const
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
@@ -78,19 +86,29 @@ function scoreTekst(kilde: string): string {
 
 const kr = (n: number) => n.toLocaleString('no-NO') + ' kr'
 
-// Innlogget brukers egen vurdering (redigerbar)
-const minVerdi = ref(7)
+// Innlogget brukers egen vurdering per kategori (redigerbar)
+const minKat = reactive({ interior: 0, multimedia: 0, eksterior: 0, kjoreopplevelse: 0 })
 const minNotat = ref('')
 const lagrer = ref(false)
 const ratingFeil = ref('')
 
 const minRating = computed(() => (car.value && auth.epost ? ratingFor(car.value, auth.epost) : undefined))
 
+const minSamlet = computed(() => {
+  const v = KATEGORIER.map((k) => minKat[k.key]).filter((x) => x > 0)
+  return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : 0
+})
+
+const antallVurderinger = computed(() => (car.value?.ratings || []).filter((r) => r.samlet > 0).length)
+
 watch(
   minRating,
   (r) => {
     if (r) {
-      minVerdi.value = r.verdi
+      minKat.interior = r.interior
+      minKat.multimedia = r.multimedia
+      minKat.eksterior = r.eksterior
+      minKat.kjoreopplevelse = r.kjoreopplevelse
       minNotat.value = r.notat
     }
   },
@@ -102,7 +120,7 @@ async function lagreRating() {
   ratingFeil.value = ''
   lagrer.value = true
   try {
-    await settRating(car.value.id, minVerdi.value, minNotat.value)
+    await settRating(car.value.id, { ...minKat, notat: minNotat.value })
   } catch (e) {
     ratingFeil.value = (e as Error).message
   } finally {
@@ -147,7 +165,7 @@ function garantiTekst(mnd: number, kmGr: number): string {
         <template v-if="snittRating(car) !== null">
           <span class="score-label" style="margin-left: 8px">·</span>
           <strong>Snitt {{ snittRating(car)!.toFixed(1) }}/10</strong>
-          <span class="score-label">({{ car.ratings.length }} vurdering{{ car.ratings.length === 1 ? '' : 'er' }})</span>
+          <span class="score-label">({{ antallVurderinger }} vurdering{{ antallVurderinger === 1 ? '' : 'er' }})</span>
         </template>
       </div>
       <p style="margin-top: 6px; font-size: 13px; color: var(--muted)">
@@ -161,10 +179,18 @@ function garantiTekst(mnd: number, kmGr: number): string {
       </div>
 
       <div class="vurderinger">
-        <div v-for="r in car.ratings" :key="r.epost" class="vurdering-rad">
-          <span class="vurderer">{{ r.navn }}</span>
-          <StarRating :value="r.verdi" />
-          <span v-if="r.notat" class="vurdering-notat">«{{ r.notat }}»</span>
+        <div v-for="r in car.ratings" :key="r.epost" class="vurdering-kort">
+          <div class="vurdering-topp">
+            <span class="vurderer">{{ r.navn }}</span>
+            <StarRating :value="Math.round(r.samlet)" :color="r.farge" />
+            <span class="score-label">samlet {{ r.samlet.toFixed(1) }}</span>
+          </div>
+          <div class="kat-rad">
+            <span v-for="k in KATEGORIER" :key="k.key" class="kat">
+              {{ k.label }} <strong :style="{ color: r.farge }">{{ r[k.key] || '–' }}</strong>
+            </span>
+          </div>
+          <p v-if="r.notat" class="vurdering-notat">«{{ r.notat }}»</p>
         </div>
         <p v-if="car.ratings.length === 0" class="score-label">Ingen har vurdert denne enda.</p>
       </div>
@@ -203,17 +229,32 @@ function garantiTekst(mnd: number, kmGr: number): string {
       </div>
 
       <div class="min-vurdering">
-        <h3>Din vurdering</h3>
-        <div class="min-vurdering-rad">
-          <label class="form-field" style="max-width: 120px">
-            Stjerner (1–10)
-            <input v-model.number="minVerdi" type="number" min="1" max="10" />
+        <div class="min-vurdering-topp">
+          <h3>Din vurdering</h3>
+          <label class="farge-velg">
+            Stjernefarge
+            <input type="color" :value="minFarge" @change="settFarge(($event.target as HTMLInputElement).value)" />
           </label>
+        </div>
+        <div class="kat-grid">
+          <label v-for="k in KATEGORIER" :key="k.key" class="form-field">
+            {{ k.label }} (1–10)
+            <input v-model.number="minKat[k.key]" type="number" min="1" max="10" />
+          </label>
+        </div>
+        <div class="min-vurdering-rad">
           <label class="form-field" style="flex: 1">
-            Begrunnelse
+            Kommentar
             <input v-model="minNotat" type="text" placeholder="Kort begrunnelse (valgfritt)" />
           </label>
-          <button class="btn" style="max-width: 140px" :disabled="lagrer" @click="lagreRating">
+          <div class="samlet-preview">
+            <span class="score-label">Samlet</span>
+            <StarRating :value="Math.round(minSamlet)" :color="minFarge" />
+            <strong>{{ minSamlet.toFixed(1) }}</strong>
+          </div>
+        </div>
+        <div class="detail-actions" style="margin-top: 12px">
+          <button class="btn" style="max-width: 180px" :disabled="lagrer" @click="lagreRating">
             {{ lagrer ? 'Lagrer…' : 'Lagre vurdering' }}
           </button>
         </div>

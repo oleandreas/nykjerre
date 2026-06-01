@@ -1,5 +1,6 @@
 import { ref, computed } from 'vue'
-import type { Car, Rating, Anmeldelse } from '../data/cars'
+import type { Car, Rating, Anmeldelse, Kategorier } from '../data/cars'
+import { minFarge } from './profil'
 
 // Delt billiste fra backend (/api/cars). Alle endringer gaar via API-et slik at
 // baade du og Olga ser samme data, ratinger og hvem som la til hver bil.
@@ -64,14 +65,15 @@ export async function fjernBil(id: string): Promise<void> {
   biler.value = biler.value.filter((c) => c.id !== id)
 }
 
-export async function settRating(id: string, verdi: number, notat: string): Promise<void> {
+export async function settRating(id: string, kat: Kategorier): Promise<void> {
   const res = await fetch(`/api/cars/${encodeURIComponent(id)}/rating`, {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ verdi, notat })
+    body: JSON.stringify(kat)
   })
   if (!res.ok) throw new Error(await lesFeil(res))
   const r: Rating = await res.json()
+  r.farge = minFarge.value // egen farge umiddelbart i visningen
   const bil = finnBil(id)
   if (bil) {
     const idx = bil.ratings.findIndex((x) => x.epost === r.epost)
@@ -101,10 +103,11 @@ export function anmeldelseFor(c: Car, kilde: string): Anmeldelse | undefined {
   return (c.anmeldelser || []).find((a) => a.kilde === kilde)
 }
 
-// Snitt av alle ratinger paa en bil (null hvis ingen har vurdert).
+// Snitt av brukernes samlet-vurderinger paa en bil (null hvis ingen har vurdert).
 export function snittRating(c: Car): number | null {
-  if (!c.ratings || c.ratings.length === 0) return null
-  return c.ratings.reduce((s, r) => s + r.verdi, 0) / c.ratings.length
+  const s = (c.ratings || []).map((r) => r.samlet).filter((v) => v > 0)
+  if (!s.length) return null
+  return s.reduce((a, b) => a + b, 0) / s.length
 }
 
 export function ratingFor(c: Car, epost: string): Rating | undefined {

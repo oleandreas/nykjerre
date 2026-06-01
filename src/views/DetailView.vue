@@ -231,10 +231,10 @@ function garantiTekst(mnd: number, kmGr: number): string {
       <div class="min-vurdering">
         <h3>Din vurdering</h3>
         <div class="kat-grid">
-          <label v-for="k in KATEGORIER" :key="k.key" class="form-field">
-            {{ k.label }} (1–10)
-            <input v-model.number="minKat[k.key]" type="number" min="1" max="10" />
-          </label>
+          <div v-for="k in KATEGORIER" :key="k.key" class="kat-velg">
+            <span class="kat-label">{{ k.label }}</span>
+            <StarRating :value="minKat[k.key]" :color="minFarge" editable @update:value="minKat[k.key] = $event" />
+          </div>
         </div>
         <div class="min-vurdering-rad">
           <label class="form-field" style="flex: 1">

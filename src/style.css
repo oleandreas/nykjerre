@@ -797,9 +797,40 @@ textarea {
 
 .kat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px 14px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px 18px;
   margin: 12px 0;
+}
+
+.kat-velg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kat-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Klikkbare stjerner */
+.rating.editbar .stars {
+  font-size: 22px;
+  letter-spacing: 2px;
+}
+
+.rating.editbar .stars span {
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+.rating.editbar .stars span:hover {
+  transform: scale(1.15);
+}
+
+.rating.editbar .rating-num {
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .samlet-preview {

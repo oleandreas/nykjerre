@@ -355,11 +355,11 @@ export const seedCars: SeedBil[] = [
     "multimedia": "Tre skjermer, Apple CarPlay, DAB, navigasjon, OTA, gjenfinningssystem",
     "kjoreassistanse": "Adaptiv cruise, 360-kamera, blindsoneassistent, auto park, filholder",
     "setemuligheter": "El. seter, skinn, korsryggstøtte, delt nedfellbart baksete",
-    "garantiMnd": 24,
-    "garantiKm": 120000,
-    "garantiNotat": "Resterende nybilgaranti (ca. rest av 5 års merkegaranti fra 2023)",
+    "garantiMnd": 60,
+    "garantiKm": 150000,
+    "garantiNotat": "Nybilgaranti (XPeng 5 år / 150 000 km), 1. gang reg. 23.10.2023.",
     "vurdering": 6,
-    "vurderingBegrunnelse": "Stor og kraftig premium-SUV, men høy km og høyere pris gjør den til et svakere kjøp enn G6."
+    "vurderingBegrunnelse": "Stor og kraftig premium-SUV med samme XPeng-garanti som de andre G9-ene. Høyere km enn de nyeste, men sterk på plass, rekkevidde og effekt."
   },
   {
     "id": "xpeng-g9-honefoss",

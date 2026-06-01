@@ -35,6 +35,8 @@ async function hentFraFinn() {
     if (data.batteriKwh) s.batteriKwh = data.batteriKwh
     if (data.rekkeviddeWltpKm) s.rekkeviddeWltpKm = data.rekkeviddeWltpKm
     if (data.hjuldrift) s.hjuldrift = data.hjuldrift
+    if (data.garantiMnd) s.garantiMnd = data.garantiMnd
+    if (data.garantiKm) s.garantiKm = data.garantiKm
     if (data.finnkode) s.finnkode = data.finnkode
     if (data.finnUrl) s.finnUrl = data.finnUrl
     hentStatus.value = `Hentet ${data.merke} ${data.modell}. Fyll inn variant, lading og garanti, og lagre. Vurdering setter du på detaljsiden.`

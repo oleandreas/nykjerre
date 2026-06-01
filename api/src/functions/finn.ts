@@ -16,6 +16,8 @@ export interface FinnBil {
   batteriKwh: number | null
   rekkeviddeWltpKm: number
   hjuldrift: string
+  garantiMnd: number
+  garantiKm: number
   bildeUrl: string
 }
 
@@ -69,6 +71,9 @@ export function parseFinn(html: string, url: string): FinnBil {
   }
 
   const batteri = tall(grab(/Batterikapasitet\s*(\d+)\s*kWh/))
+  // FINN sitt strukturerte garantifelt: "Garantiens varighet N maaneder" + "Garanti inntil N km"
+  const garantiMnd = tall(grab(/Garantiens varighet\s*(\d+)\s*m/i))
+  const garantiKm = tall(grab(/Garanti inntil\s*([\d\s ]+?)\s*km/i))
 
   return {
     finnkode: kode,
@@ -83,6 +88,8 @@ export function parseFinn(html: string, url: string): FinnBil {
     batteriKwh: batteri || null,
     rekkeviddeWltpKm: rekkevidde,
     hjuldrift: grab(/Hjuldrift\s*([A-Za-zæøåÆØÅ]+)/),
+    garantiMnd,
+    garantiKm,
     bildeUrl: Array.isArray(produkt.image) ? produkt.image[0]?.contentUrl || '' : ''
   }
 }

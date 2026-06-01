@@ -85,20 +85,10 @@ export async function sikreKlar(): Promise<void> {
         break
       }
       if (!harBiler) {
+        // Seeder kun bil-spesifikasjonene. Ratinger bygges opp av brukerne selv
+        // (ingen seedede vurderinger).
         for (const bil of seedCars) {
           await cars.upsertEntity(entityFraBil(String(bil.id), bil, OLE.epost, OLE.navn), 'Replace')
-          if (bil.vurdering) {
-            await ratings.upsertEntity(
-              {
-                partitionKey: String(bil.id),
-                rowKey: OLE.epost,
-                verdi: Number(bil.vurdering),
-                notat: String(bil.vurderingBegrunnelse || ''),
-                navn: OLE.navn
-              },
-              'Replace'
-            )
-          }
         }
       }
     })().catch((e) => {

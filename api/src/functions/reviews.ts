@@ -1,5 +1,6 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from '@azure/functions'
 import { hentElbil, hentAnmeldelse } from '../shared/reviews.js'
+import { krevBruker, uautorisert } from '../shared/auth.js'
 
 const TILLATTE_VERTER = /(^|\.)(nybiltester\.no|motor\.no|elbil\.no)$/
 
@@ -9,6 +10,7 @@ app.http('elbil', {
   authLevel: 'anonymous',
   route: 'elbil',
   handler: async (request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> => {
+    if (!(await krevBruker(request))) return uautorisert
     const slug = request.query.get('slug') || ''
     const merke = request.query.get('merke') || ''
     const modell = request.query.get('modell') || ''
@@ -28,6 +30,7 @@ app.http('review', {
   authLevel: 'anonymous',
   route: 'review',
   handler: async (request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> => {
+    if (!(await krevBruker(request))) return uautorisert
     const url = request.query.get('url') || ''
     let maal: URL
     try {

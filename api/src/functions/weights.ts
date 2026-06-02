@@ -1,5 +1,5 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from '@azure/functions'
-import { hentBruker } from '../shared/identity.js'
+import { krevBruker, uautorisert } from '../shared/auth.js'
 import { weightsClient } from '../shared/tables.js'
 
 // Vekting lagres per bruker, slik at den foelger deg paa tvers av enheter.
@@ -17,7 +17,8 @@ app.http('weights', {
     } catch {
       /* finnes allerede */
     }
-    const bruker = hentBruker(request)
+    const bruker = await krevBruker(request)
+    if (!bruker) return uautorisert
 
     if (request.method === 'GET') {
       let mine: Record<string, number> | null = null

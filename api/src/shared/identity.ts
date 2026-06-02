@@ -13,23 +13,27 @@ interface ClientPrincipal {
   claims?: Array<{ typ?: string; val?: string }>
 }
 
-// Lokal fallback-bruker naar appen kjoeres uten SWA-plattformen (func + Azurite).
-const LOKAL_BRUKER: Bruker = {
-  epost: 'ole.andreas.myhre.olsen@vitecsoftware.com',
-  navn: 'Ole Andreas (lokal)'
-}
-
-// Leser innlogget bruker fra SWA-headeren x-ms-client-principal.
-export function hentBruker(request: HttpRequest): Bruker {
+// Leser Microsoft/SWA-innlogget bruker fra headeren x-ms-client-principal.
+// Returnerer null hvis ingen SWA-prinsipal finnes. (Godkjenning skjer i auth.ts.)
+export function hentSwaBruker(request: HttpRequest): Bruker | null {
   const header = request.headers.get('x-ms-client-principal')
-  if (!header) return LOKAL_BRUKER
+  if (!header) {
+    // Lokal dev-fallback (kun naar eksplisitt slaatt paa) – aldri i produksjon.
+    if (process.env.LOKAL_BRUKER === '1') {
+      return { epost: 'ole.andreas.myhre.olsen@vitecsoftware.com', navn: 'Ole Andreas (lokal)' }
+    }
+    return null
+  }
   try {
     const p: ClientPrincipal = JSON.parse(Buffer.from(header, 'base64').toString('utf8'))
-    const epost = (p.userDetails || finnClaim(p, /(email|emailaddress|upn|preferred_username)/) || '').toLowerCase()
+    const epost = (
+      p.userDetails || finnClaim(p, /(email|emailaddress|upn|preferred_username)/) || ''
+    ).toLowerCase()
     const navn = finnClaim(p, /^name$|givenname|displayname/) || p.userDetails || 'Bruker'
+    if (!epost) return null
     return { epost, navn }
   } catch {
-    return LOKAL_BRUKER
+    return null
   }
 }
 

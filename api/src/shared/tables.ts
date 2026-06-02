@@ -8,6 +8,9 @@ export const CARS_TABLE = 'Cars'
 export const RATINGS_TABLE = 'Ratings'
 export const WEIGHTS_TABLE = 'Weights'
 export const PROFILES_TABLE = 'Profiles'
+export const USERS_TABLE = 'Brukere'
+export const SESSIONS_TABLE = 'Okter'
+export const INVITES_TABLE = 'Invitasjoner'
 
 const OLE = { epost: 'ole.andreas.myhre.olsen@vitecsoftware.com', navn: 'Ole Andreas' }
 
@@ -32,6 +35,15 @@ export function weightsClient(): TableClient {
 }
 export function profilesClient(): TableClient {
   return TableClient.fromConnectionString(CONN, PROFILES_TABLE)
+}
+export function usersClient(): TableClient {
+  return TableClient.fromConnectionString(CONN, USERS_TABLE)
+}
+export function sessionsClient(): TableClient {
+  return TableClient.fromConnectionString(CONN, SESSIONS_TABLE)
+}
+export function invitesClient(): TableClient {
+  return TableClient.fromConnectionString(CONN, INVITES_TABLE)
 }
 
 const tall = (v: unknown): number => {

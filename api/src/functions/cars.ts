@@ -1,5 +1,5 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from '@azure/functions'
-import { hentBruker } from '../shared/identity.js'
+import { krevBruker, uautorisert } from '../shared/auth.js'
 import { hentAnmeldelse } from '../shared/reviews.js'
 import {
   carsClient,
@@ -93,6 +93,8 @@ app.http('carsList', {
   authLevel: 'anonymous',
   route: 'cars',
   handler: async (request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> => {
+    const bruker = await krevBruker(request)
+    if (!bruker) return uautorisert
     await sikreKlar()
 
     if (request.method === 'GET') {
@@ -107,7 +109,6 @@ app.http('carsList', {
     }
 
     // POST
-    const bruker = hentBruker(request)
     const body = (await request.json().catch(() => ({}))) as Record<string, any>
     if (!body.merke || !body.modell) {
       return { status: 400, jsonBody: { error: 'Merke og modell maa fylles ut.' } }
@@ -130,6 +131,7 @@ app.http('carItem', {
   authLevel: 'anonymous',
   route: 'cars/{id}',
   handler: async (request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> => {
+    if (!(await krevBruker(request))) return uautorisert
     await sikreKlar()
     const id = request.params.id
 
@@ -177,11 +179,12 @@ app.http('carRating', {
   authLevel: 'anonymous',
   route: 'cars/{id}/rating',
   handler: async (request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> => {
+    const bruker = await krevBruker(request)
+    if (!bruker) return uautorisert
     await sikreKlar()
     const id = request.params.id
     if (!(await finnes(id))) return { status: 404, jsonBody: { error: 'Bilen finnes ikke.' } }
 
-    const bruker = hentBruker(request)
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
     const klem = (v: unknown) => {
       const n = Math.round(Number(v) || 0)
@@ -219,6 +222,7 @@ app.http('carReview', {
   authLevel: 'anonymous',
   route: 'cars/{id}/review',
   handler: async (request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> => {
+    if (!(await krevBruker(request))) return uautorisert
     await sikreKlar()
     const id = request.params.id
 

@@ -1,5 +1,5 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from '@azure/functions'
-import { hentBruker } from '../shared/identity.js'
+import { krevBruker, uautorisert } from '../shared/auth.js'
 import { profilesClient } from '../shared/tables.js'
 
 // Per-bruker profil: foreloepig bare stjernefarge.
@@ -16,7 +16,8 @@ app.http('profile', {
     } catch {
       /* finnes allerede */
     }
-    const bruker = hentBruker(request)
+    const bruker = await krevBruker(request)
+    if (!bruker) return uautorisert
 
     if (request.method === 'GET') {
       try {

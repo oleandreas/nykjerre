@@ -9,9 +9,14 @@ import {
   fjernBil,
   snittRating
 } from '../stores/biler'
-import { vektetScore, kriterier } from '../stores/vekting'
-import type { Car } from '../data/cars'
+import { vektetScore, kriterier, aktivEierNavn } from '../stores/vekting'
+import type { Car, Rating } from '../data/cars'
 import StarRating from '../components/StarRating.vue'
+
+// Brukernes egne stjerne-vurderinger paa en bil (kun de som har gitt samlet > 0).
+function vurderte(c: Car): Rating[] {
+  return (c.ratings || []).filter((r) => r.samlet > 0)
+}
 
 const valgtMerke = ref('')
 const valgtModell = ref('')
@@ -111,15 +116,22 @@ function garantiTekst(mnd: number, kmGr: number): string {
       </div>
 
       <div class="rating">
-        <span class="score-pill" title="Vektet totalscore basert på din vekting">
+        <span class="score-pill" :title="'Vektet totalscore basert på ' + aktivEierNavn + ' vekting'">
           {{ vektetScore(car).toFixed(1) }}<span class="score-pill-max">/10</span>
         </span>
-        <span class="score-label">din vekting</span>
-        <template v-if="snittRating(car) !== null">
-          <StarRating :value="Math.round(snittRating(car)!)" />
-          <span class="score-label">snitt {{ snittRating(car)!.toFixed(1) }} ({{ car.ratings.length }})</span>
+        <span class="score-label">{{ aktivEierNavn }} vekting</span>
+        <span v-if="snittRating(car) !== null" class="score-label">· snitt {{ snittRating(car)!.toFixed(1) }}</span>
+      </div>
+
+      <div class="bruker-stjerner">
+        <template v-if="vurderte(car).length">
+          <div v-for="r in vurderte(car)" :key="r.epost" class="bruker-stjerne-rad">
+            <span class="vurderer">{{ r.navn }}</span>
+            <StarRating :value="Math.round(r.samlet)" :color="r.farge" />
+            <span class="score-label">{{ r.samlet.toFixed(1) }}</span>
+          </div>
         </template>
-        <span v-else class="score-label">ingen vurdering enda</span>
+        <span v-else class="score-label">Ingen vurdering enda</span>
       </div>
 
       <div class="specs">

@@ -3,7 +3,8 @@ import { hentBruker } from '../shared/identity.js'
 import { weightsClient } from '../shared/tables.js'
 
 // Vekting lagres per bruker, slik at den foelger deg paa tvers av enheter.
-// GET /api/weights -> { vekter: {...} | null }
+// GET /api/weights -> { vekter: {...} | null, alle: [{ epost, navn, vekter }] }
+//   (alle = alle brukeres vekting, slik at man kan rangere etter hverandres vekting)
 // PUT /api/weights  body { vekter: {...} }
 app.http('weights', {
   methods: ['GET', 'PUT'],
@@ -19,19 +20,33 @@ app.http('weights', {
     const bruker = hentBruker(request)
 
     if (request.method === 'GET') {
+      let mine: Record<string, number> | null = null
+      const alle: Array<{ epost: string; navn: string; vekter: Record<string, number> }> = []
       try {
-        const e = await client.getEntity<Record<string, any>>('weights', bruker.epost)
-        return { jsonBody: { vekter: e.json ? JSON.parse(String(e.json)) : null } }
+        for await (const e of client.listEntities<Record<string, any>>({
+          queryOptions: { filter: "PartitionKey eq 'weights'" }
+        })) {
+          let v: Record<string, number> = {}
+          try {
+            v = e.json ? JSON.parse(String(e.json)) : {}
+          } catch {
+            v = {}
+          }
+          const epost = String(e.rowKey)
+          alle.push({ epost, navn: String(e.navn || epost), vekter: v })
+          if (epost.toLowerCase() === bruker.epost.toLowerCase()) mine = v
+        }
       } catch {
-        return { jsonBody: { vekter: null } }
+        /* tom tabell e.l. */
       }
+      return { jsonBody: { vekter: mine, alle } }
     }
 
     // PUT
     const body = (await request.json().catch(() => ({}))) as { vekter?: Record<string, number> }
     const vekter = body.vekter && typeof body.vekter === 'object' ? body.vekter : {}
     await client.upsertEntity(
-      { partitionKey: 'weights', rowKey: bruker.epost, json: JSON.stringify(vekter) },
+      { partitionKey: 'weights', rowKey: bruker.epost, navn: bruker.navn, json: JSON.stringify(vekter) },
       'Replace'
     )
     return { jsonBody: { ok: true } }

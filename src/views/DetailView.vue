@@ -2,7 +2,7 @@
 import { computed, ref, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { finnBil, fjernBil, settRating, snittRating, ratingFor, settAnmeldelse, anmeldelseFor } from '../stores/biler'
-import { vektetScore, sterkeSvake } from '../stores/vekting'
+import { vektetScore, sterkeSvake, aktivEierNavn } from '../stores/vekting'
 import { auth } from '../stores/auth'
 import { minFarge } from '../stores/profil'
 import StarRating from '../components/StarRating.vue'
@@ -161,7 +161,7 @@ function garantiTekst(mnd: number, kmGr: number): string {
     <div class="assessment">
       <div class="rating">
         <span class="score-pill">{{ vektetScore(car).toFixed(1) }}<span class="score-pill-max">/10</span></span>
-        <span class="score-label">din vekting</span>
+        <span class="score-label">{{ aktivEierNavn }} vekting</span>
         <template v-if="snittRating(car) !== null">
           <span class="score-label" style="margin-left: 8px">·</span>
           <strong>Snitt {{ snittRating(car)!.toFixed(1) }}/10</strong>
@@ -175,7 +175,7 @@ function garantiTekst(mnd: number, kmGr: number): string {
       <div class="vurd-auto">
         <span v-if="vurd.sterke.length"><strong>Sterk på:</strong> {{ vurd.sterke.join(', ') }}</span>
         <span v-if="vurd.svake.length"><strong>Svak på:</strong> {{ vurd.svake.join(', ') }}</span>
-        <span class="vurd-hint">— etter vektingen din, oppdateres når du endrer den</span>
+        <span class="vurd-hint">— etter {{ aktivEierNavn }} vekting, oppdateres når den endres</span>
       </div>
 
       <div class="vurderinger">

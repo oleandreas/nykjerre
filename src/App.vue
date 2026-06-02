@@ -5,6 +5,7 @@ import { auth, lastBruker, loggInn, loggUt } from './stores/auth'
 import { lastBiler } from './stores/biler'
 import { lastVekter } from './stores/vekting'
 import { lastProfil, minFarge, settFarge } from './stores/profil'
+import { vekterEiere, aktivEier } from './stores/vekting'
 
 onMounted(() => {
   lastBruker()
@@ -22,6 +23,14 @@ onMounted(() => {
         <div class="bruker" v-if="auth.lastet">
           <template v-if="auth.innlogget">
             <span class="bruker-navn" :title="'Innlogget med ' + auth.identitetsleverandor">👤 {{ auth.navn }}</span>
+            <label v-if="vekterEiere.length > 1" class="vekting-velg" title="Rangér bilene etter hvem sin vekting">
+              ⚖️
+              <select v-model="aktivEier">
+                <option v-for="e in vekterEiere" :key="e.epost" :value="e.epost">
+                  {{ e.meg ? 'Min vekting' : e.navn + 's vekting' }}
+                </option>
+              </select>
+            </label>
             <label class="farge-velg" title="Din stjernefarge">
               <span class="farge-stjerne" :style="{ color: minFarge }">★</span>
               <input type="color" :value="minFarge" @change="settFarge(($event.target as HTMLInputElement).value)" />

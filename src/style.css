@@ -785,6 +785,45 @@ textarea {
   line-height: 1;
 }
 
+.vekting-velg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.vekting-velg select {
+  font-size: 13px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* Per-bruker stjerne-vurderinger i oversikts-kortene */
+.bruker-stjerner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 2px 0 4px;
+}
+
+.bruker-stjerne-rad {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.bruker-stjerne-rad .vurderer {
+  min-width: 92px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
 .farge-velg input[type='color'] {
   width: 34px;
   height: 26px;

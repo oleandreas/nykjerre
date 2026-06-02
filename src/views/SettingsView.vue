@@ -5,9 +5,11 @@ import { vekter, kriterier, nullstillVekter, standardVekter, vektetScore } from 
 
 // Live-rangering: oppdateres automatisk naar en vekt endres eller biler
 // legges til/fjernes, fordi den leser de reaktive storene.
+// Bruker alltid DIN egen vekting (`vekter`) her, slik at forhaandsvisningen
+// speiler det du redigerer - uavhengig av hvem som er valgt aktiv i headeren.
 const rangert = computed(() =>
   [...biler.value]
-    .map((c) => ({ car: c, score: vektetScore(c) }))
+    .map((c) => ({ car: c, score: vektetScore(c, vekter) }))
     .sort((a, b) => b.score - a.score)
 )
 

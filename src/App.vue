@@ -73,6 +73,7 @@ watch(
           <RouterLink :to="{ name: 'list' }" class="nav-link">Oversikt</RouterLink>
           <RouterLink :to="{ name: 'settings' }" class="nav-link">⚖️ Vekting</RouterLink>
           <RouterLink :to="{ name: 'add' }" class="nav-link">➕ Ny bil</RouterLink>
+          <RouterLink :to="{ name: 'terning' }" class="nav-link">🎲 Terning</RouterLink>
         </nav>
       </div>
     </header>
